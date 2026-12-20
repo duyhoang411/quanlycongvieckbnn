@@ -388,11 +388,18 @@
             <span class="text-[11px] text-purple-700 font-medium">Bắt buộc nhập <b>email</b> và <b>mật khẩu</b> (tối thiểu 6 ký tự)</span>
           </div>
           <form onsubmit="handleCreateSecretary(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-12">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Loại tài khoản</label>
+              <select id="new-acc-type" onchange="toggleNewAccountType()" class="w-full sm:w-72 px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
+                <option value="secretary">Thư ký</option>
+                <option value="guest">Khách (chỉ xem tờ trình của một số đơn vị và lịch công tác)</option>
+              </select>
+            </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên riêng Thư ký *</label>
               <input type="text" id="new-sec-name" placeholder="VD: Hoàng Văn Duy" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
-            <div class="sm:col-span-4">
+            <div id="new-sec-leader-box" class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên Lãnh đạo phụ trách *</label>
               <input type="text" id="new-sec-leader" placeholder="VD: GĐ Phạm Đức Thắng" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
@@ -402,6 +409,10 @@
                 <i class="fa-solid fa-camera"></i> <span id="new-sec-avatar-label">Chọn ảnh</span>
                 <input type="file" id="new-sec-avatar" accept="image/*" class="hidden" onchange="document.getElementById('new-sec-avatar-label').innerText = this.files[0]?.name || 'Chọn ảnh'">
               </label>
+            </div>
+            <div id="new-guest-units-box" class="hidden sm:col-span-12">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Các đơn vị trình mà tài khoản khách được xem *</label>
+              <div id="new-guest-units-list" class="max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-3 gap-1 p-2 border-2 border-slate-200 rounded-lg bg-white"></div>
             </div>
             <div class="sm:col-span-5">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Email đăng nhập / nhận link đổi mật khẩu *</label>
@@ -425,6 +436,7 @@
         </div>
 
         <div class="space-y-2.5" id="admin-users-list"></div>
+        <div class="space-y-2.5" id="admin-guests-list"></div>
       </div>
 
       <div id="admin-panel-lock" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
@@ -531,13 +543,13 @@
 
   <!-- MODAL CHUYỂN / THU HỒI TỜ TRÌNH -->
   <div id="transfer-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
-    <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-lg w-full p-6 space-y-4">
+    <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-2xl w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-amber-200 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-slate-900 uppercase flex items-center gap-2">
             <i class="fa-solid fa-share-nodes text-blue-600"></i> Chuyển / Thu Hồi Tờ Trình
           </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Chọn các thư ký nhận xử lý. Bỏ tích để thu hồi tờ trình đã chuyển.</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Chọn các thư ký nhận xử lý và chỉnh thời gian chuyển nếu cần. Bỏ tích để thu hồi tờ trình đã chuyển.</p>
         </div>
         <button onclick="closeTransferModal()" class="text-slate-400 hover:text-slate-700 font-bold"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
@@ -748,6 +760,22 @@
     </div>
   </div>
 
+  <!-- TÀI KHOẢN KHÁCH: CHỌN ĐƠN VỊ ĐƯỢC XEM -->
+  <div id="guest-units-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[70] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-amber-300 max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-building text-sky-600"></i> Đơn vị được xem</h3>
+        <button type="button" onclick="closeGuestUnitsModal()" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      <div class="text-xs text-slate-700">Tài khoản: <b id="guest-units-title"></b></div>
+      <div id="guest-units-list" class="max-h-72 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border-2 border-slate-200 rounded-lg bg-slate-50"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeGuestUnitsModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs transition">Hủy</button>
+        <button type="button" onclick="saveGuestUnits()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition">Lưu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- POP-UP THÔNG BÁO TỪ ADMIN -->
   <div id="notice-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[95] hidden flex items-center justify-center p-4">
     <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-400 max-w-md w-full p-6 space-y-4">
@@ -779,7 +807,7 @@
         </div>
         <div>
           <h1 class="font-extrabold text-base md:text-lg text-white tracking-wide">HỆ THỐNG QUẢN LÝ CÔNG VIỆC</h1>
-          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN • Phiên bản 2.3 © Duy Hoàng 2026</p>
+          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN • Phiên bản 2.4 © Duy Hoàng 2026</p>
         </div>
       </div>
 
@@ -1191,13 +1219,13 @@
     import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, writeBatch, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCC00evmSvkT0xgeRkTMP_2mXcH1zXP9eg",
-  authDomain: "dulieutotrinhkbnn.firebaseapp.com",
-  projectId: "dulieutotrinhkbnn",
-  storageBucket: "dulieutotrinhkbnn.firebasestorage.app",
-  messagingSenderId: "412797292456",
-  appId: "1:412797292456:web:f92fb5073be693a625d79d",
-  measurementId: "G-YNP4M45552"
+       apiKey: "AIzaSyBYk8sg7aQ9B5N6zPXZDiojC3tJNno8lRY",
+  authDomain: "dulieutotrinh.firebaseapp.com",
+  projectId: "dulieutotrinh",
+  storageBucket: "dulieutotrinh.firebasestorage.app",
+  messagingSenderId: "998752866558",
+  appId: "1:998752866558:web:6351bf65b3c5f1561e95af",
+  measurementId: "G-TW003WRLP5"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -1215,6 +1243,10 @@
 
     let dataUnsubs = [];
     let authMapUnsub = null;
+    let currentRole = null;
+    let currentAllowedUnits = [];
+    const isGuestUser = () => currentRole === 'guest';
+    const isViewerOnly = () => currentUserId == 'Lãnh đạo' || isGuestUser();
 
     let currentUserId = null;
     let selectedLeaderFilter = localStorage.getItem('app_leader_filter') || '';
@@ -1469,7 +1501,7 @@
     function startDataListeners() {
       if (dataUnsubs.length || !currentUserId) return;
       const isAdmin = currentUserId === 'Admin';
-      const isSecretary = !isAdmin && currentUserId !== 'Lãnh đạo';
+      const isSecretary = !isAdmin && !isViewerOnly();
       const onError = (label) => (err) => {
         console.error(label, err);
         if (err.code === 'permission-denied') showToast('Không đủ quyền truy cập dữ liệu. Vui lòng đăng nhập lại hoặc liên hệ Admin.', 'error');
@@ -1488,14 +1520,8 @@
         }, onError('Lỗi đồng bộ thông báo:')));
       }
 
-      const docSource = isSecretary
-        ? query(collection(db, "toTrinhs"), where("participants", "array-contains", currentUserId))
-        : collection(db, "toTrinhs");
-      dataUnsubs.push(onSnapshot(docSource, (snapshot) => {
-        reportData = [];
-        snapshot.forEach((docSnap) => {
-          reportData.push({ id: docSnap.id, ...docSnap.data() });
-        });
+      // Xử lý chung sau khi dữ liệu tờ trình thay đổi
+      const afterDocsChange = () => {
         reportData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         notifyNewReceived();
         updateDropdowns();
@@ -1506,7 +1532,32 @@
         if (activeLinkTargetDocId && !document.getElementById('link-doc-modal').classList.contains('hidden')) {
           renderLinkCandidatesTable();
         }
-      }, onError('Lỗi đồng bộ tờ trình:')));
+      };
+
+      if (isGuestUser()) {
+        // Tài khoản khách: mỗi đơn vị được phép là một truy vấn riêng (Rules chỉ cho đọc đúng các đơn vị này)
+        const parts = {};
+        if (!currentAllowedUnits.length) { reportData = []; afterDocsChange(); }
+        currentAllowedUnits.forEach(unit => {
+          dataUnsubs.push(onSnapshot(query(collection(db, "toTrinhs"), where("unit", "==", unit)), (snapshot) => {
+            parts[unit] = [];
+            snapshot.forEach((docSnap) => parts[unit].push({ id: docSnap.id, ...docSnap.data() }));
+            reportData = Object.values(parts).flat();
+            afterDocsChange();
+          }, onError('Lỗi đồng bộ tờ trình:')));
+        });
+      } else {
+        const docSource = isSecretary
+          ? query(collection(db, "toTrinhs"), where("participants", "array-contains", currentUserId))
+          : collection(db, "toTrinhs");
+        dataUnsubs.push(onSnapshot(docSource, (snapshot) => {
+          reportData = [];
+          snapshot.forEach((docSnap) => {
+            reportData.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          afterDocsChange();
+        }, onError('Lỗi đồng bộ tờ trình:')));
+      }
     }
 
     function getSecretariesList() {
@@ -1531,40 +1582,46 @@
     function renderLoginSecretaries() {
       const grid = document.getElementById('login-secretaries-grid');
       const secs = getSecretariesList();
+      const guests = Object.values(usersMap).filter(u => u.role === 'guest')
+        .sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
       document.getElementById('login-sec-count').innerText = secs.length;
 
       if (usersMap['Lãnh đạo']?.avatarUrl) {
         document.getElementById('login-avatar-Lãnh đạo').src = usersMap['Lãnh đạo'].avatarUrl;
       }
 
-      if (!secs.length) {
-        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">Chưa có tài khoản thư ký nào.</div>`;
-        return;
-      }
-
-      grid.innerHTML = secs.map((sec) => {
-        const avatar = sec.avatarUrl || getDefaultAvatar(sec.displayName, '059669');
+      const tile = (acc, subHtml) => {
+        const avatar = acc.avatarUrl || getDefaultAvatar(acc.displayName, '059669');
         return `
-          <button onclick="openPasswordModal('${escapeHtml(sec.id)}')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/60 flex items-center gap-3 transition group text-left relative ${sec.locked ? 'opacity-60 bg-rose-50/30' : 'bg-white'}">
-            <img src="${avatar}" onerror="this.src='${getDefaultAvatar(sec.displayName)}'" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0">
+          <button onclick="openPasswordModal('${escapeHtml(acc.id)}')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/60 flex items-center gap-3 transition group text-left relative ${acc.locked ? 'opacity-60 bg-rose-50/30' : 'bg-white'}">
+            <img src="${avatar}" onerror="this.src='${getDefaultAvatar(acc.displayName)}'" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1">
-                <h4 class="font-bold text-slate-900 text-xs truncate group-hover:text-blue-700">${escapeHtml(sec.displayName)}</h4>
-                ${sec.locked ? '<i class="fa-solid fa-lock text-rose-600 text-[10px]" title="Đã khóa"></i>' : ''}
+                <h4 class="font-bold text-slate-900 text-xs truncate group-hover:text-blue-700">${escapeHtml(acc.displayName)}</h4>
+                ${acc.locked ? '<i class="fa-solid fa-lock text-rose-600 text-[10px]" title="Đã khóa"></i>' : ''}
               </div>
-              <p class="text-[11px] text-slate-500 truncate" title="${escapeHtml(sec.leaderName || '')}">
-                <i class="fa-solid fa-user-tie text-[10px] text-amber-600 mr-0.5"></i> ${escapeHtml(sec.leaderName || 'Chưa gán LĐ')}
-              </p>
+              ${subHtml}
             </div>
           </button>
         `;
-      }).join('');
+      };
+
+      let html = secs.length
+        ? secs.map(sec => tile(sec, `<p class="text-[11px] text-slate-500 truncate" title="${escapeHtml(sec.leaderName || '')}">
+                <i class="fa-solid fa-user-tie text-[10px] text-amber-600 mr-0.5"></i> ${escapeHtml(sec.leaderName || 'Chưa gán LĐ')}
+              </p>`)).join('')
+        : `<div class="col-span-full py-6 text-center text-xs text-slate-400">Chưa có tài khoản thư ký nào.</div>`;
+      if (guests.length) {
+        html += `<div class="col-span-full pt-2 text-xs font-bold uppercase tracking-wider text-slate-600">Tài khoản khách (${guests.length})</div>`
+          + guests.map(g => tile(g, '<p class="text-[11px] text-slate-500 truncate"><i class="fa-solid fa-eye text-[10px] text-sky-600 mr-0.5"></i> Chỉ xem</p>')).join('');
+      }
+      grid.innerHTML = html;
     }
 
     function updateHeaderUserUI() {
       if (!currentUserId || !usersMap[currentUserId]) return;
       const u = usersMap[currentUserId];
-      const isSecretary = u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo');
+      const isSecretary = u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && !isViewerOnly());
 
       document.getElementById('user-display-name').innerText = u.displayName || currentUserId;
       document.getElementById('header-user-avatar').src = u.avatarUrl || getDefaultAvatar(u.displayName, 'd97706');
@@ -1585,7 +1642,7 @@
     window.triggerSecretaryAvatarPicker = function() {
       if (!currentUserId) return;
       const u = usersMap[currentUserId];
-      const isSecretary = u && (u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo'));
+      const isSecretary = u && (u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && !isViewerOnly()));
       if (!isSecretary) {
         return showToast("Chức năng đổi ảnh cá nhân chỉ áp dụng cho tài khoản Thư ký!", "warning");
       }
@@ -1656,8 +1713,9 @@
         updateHeaderUserUI();
         updateLeaderFilterDropdown();
 
-        const isLanhDao = currentUserId === 'Lãnh đạo';
+        const isLanhDao = isViewerOnly();
         const isAdmin = currentUserId === 'Admin';
+        if (isGuestUser()) selectedLeaderFilter = '';
 
         startDataListeners();
         document.getElementById('input-form-container').classList.toggle('hidden', isLanhDao);
@@ -1669,7 +1727,7 @@
         if (isAdmin) startAuditListener(); else stopAuditListener();
         document.getElementById('logo-upload-label').classList.toggle('hidden', !isAdmin);
         document.getElementById('logo-file-input').disabled = !isAdmin;
-        document.getElementById('leader-filter-bar').classList.toggle('hidden', !isLanhDao);
+        document.getElementById('leader-filter-bar').classList.toggle('hidden', currentUserId != 'Lãnh đạo');
 
         saveAndRefreshUI();
       }
@@ -1929,6 +1987,7 @@
       });
 
       listContainer.innerHTML = html;
+      renderGuestAccountsList();
     }
 
     window.adminStartEditSecretary = function(secId) {
@@ -1980,20 +2039,104 @@
       try { await signOut(secondaryAuth); } catch (err) {}
     }
 
+    // ----- TÀI KHOẢN KHÁCH -----
+    function renderGuestAccountsList() {
+      const box = document.getElementById('admin-guests-list');
+      if (!box) return;
+      const guests = Object.values(usersMap).filter(u => u.role === 'guest')
+        .sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
+      if (!guests.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="pt-2 text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1"></i> Tài khoản khách (${guests.length})</div>`
+        + guests.map(g => `
+          <div class="p-3.5 rounded-xl border-2 border-sky-200 bg-sky-50/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${g.avatarUrl || getDefaultAvatar(g.displayName, '0284c7')}" onerror="this.src='${getDefaultAvatar(g.displayName)}'" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(g.displayName || g.id)}${g.locked ? ' <i class="fa-solid fa-lock text-rose-600 text-[11px]" title="Đã khóa"></i>' : ''}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(g.authEmail || '')}</div>
+                <div class="text-[11px] text-sky-800 font-semibold">Được xem: ${escapeHtml((g.allowedUnits || []).join(', ') || 'chưa chọn đơn vị')}</div>
+              </div>
+            </div>
+            <div class="flex items-center flex-wrap gap-1.5 shrink-0">
+              <button type="button" onclick="adminEditGuestUnits('${escapeHtml(g.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition"><i class="fa-solid fa-building mr-1"></i> Đơn vị được xem</button>
+              <button type="button" onclick="adminResetPassword('${escapeHtml(g.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Gửi link đặt lại mật khẩu qua email"><i class="fa-solid fa-key"></i></button>
+              <button type="button" onclick="adminToggleLock('${escapeHtml(g.id)}', ${!!g.locked})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${g.locked ? 'bg-amber-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} transition" title="${g.locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}"><i class="fa-solid ${g.locked ? 'fa-lock' : 'fa-lock-open'}"></i></button>
+              <button type="button" onclick="adminDeleteSecretary('${escapeHtml(g.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition" title="Xóa tài khoản"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>`).join('');
+    }
+
+    let guestUnitsEditingId = null;
+
+    window.adminEditGuestUnits = function(id) {
+      const g = usersMap[id];
+      if (!g) return;
+      guestUnitsEditingId = id;
+      const selected = new Set(g.allowedUnits || []);
+      const all = [...masterUnits, ...[...selected].filter(u => !masterUnits.includes(u))];
+      document.getElementById('guest-units-title').innerText = g.displayName || id;
+      document.getElementById('guest-units-list').innerHTML = all.map(u => `
+        <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" class="guest-unit-cb w-3.5 h-3.5 accent-blue-700" value="${escapeHtml(u)}" ${selected.has(u) ? 'checked' : ''}> ${escapeHtml(u)}</label>`).join('');
+      document.getElementById('guest-units-modal').classList.remove('hidden');
+    };
+
+    window.closeGuestUnitsModal = function() {
+      document.getElementById('guest-units-modal').classList.add('hidden');
+      guestUnitsEditingId = null;
+    };
+
+    window.saveGuestUnits = async function() {
+      const g = usersMap[guestUnitsEditingId];
+      if (!g) return;
+      const allowedUnits = [...document.querySelectorAll('.guest-unit-cb:checked')].map(c => c.value);
+      if (!allowedUnits.length) return showToast('Vui lòng chọn ít nhất 1 đơn vị!', 'warning');
+      try {
+        await updateDoc(doc(db, "users", g.id), { allowedUnits });
+        if (g.authUid) await updateDoc(doc(db, "authMap", g.authUid), { allowedUnits });
+        closeGuestUnitsModal();
+        showToast('Đã cập nhật các đơn vị tài khoản khách được xem!', 'success');
+      } catch (err) { showToast('Lỗi cập nhật: ' + err.message, 'error'); }
+    };
+
+    // Đổi tên / gộp đơn vị: cập nhật danh sách đơn vị của các tài khoản khách
+    async function renameInGuestUnits(oldName, newName) {
+      for (const g of Object.values(usersMap).filter(u => u.role === 'guest' && (u.allowedUnits || []).includes(oldName))) {
+        const list = [...new Set(g.allowedUnits.map(u => u === oldName ? newName : u))];
+        await updateDoc(doc(db, "users", g.id), { allowedUnits: list });
+        if (g.authUid) await updateDoc(doc(db, "authMap", g.authUid), { allowedUnits: list });
+      }
+    }
+
+    window.toggleNewAccountType = function() {
+      const guest = document.getElementById('new-acc-type').value === 'guest';
+      document.getElementById('new-sec-leader-box').classList.toggle('hidden', guest);
+      document.getElementById('new-sec-leader').required = !guest;
+      document.getElementById('new-guest-units-box').classList.toggle('hidden', !guest);
+      if (guest) {
+        document.getElementById('new-guest-units-list').innerHTML = masterUnits.map(u => `
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" class="new-guest-unit-cb w-3.5 h-3.5 accent-purple-700" value="${escapeHtml(u)}"> ${escapeHtml(u)}</label>`).join('')
+          || '<div class="text-xs text-slate-400">Chưa có đơn vị trong danh mục.</div>';
+      }
+    };
+
     window.handleCreateSecretary = async function(e) {
       e.preventDefault();
+      const type = document.getElementById('new-acc-type').value;
+      const isGuestAcc = type === 'guest';
       const secs = getSecretariesList();
       const displayName = document.getElementById('new-sec-name').value.trim();
       const leaderName = document.getElementById('new-sec-leader').value.trim();
       const email = document.getElementById('new-sec-email').value.trim().toLowerCase();
       const password = document.getElementById('new-sec-password').value;
       const avatarFile = document.getElementById('new-sec-avatar').files[0];
-      if (!displayName || !leaderName) return;
+      const allowedUnits = isGuestAcc ? [...document.querySelectorAll('.new-guest-unit-cb:checked')].map(c => c.value) : [];
+      if (!displayName || (!isGuestAcc && !leaderName)) return;
+      if (isGuestAcc && !allowedUnits.length) return showToast('Vui lòng chọn ít nhất 1 đơn vị mà tài khoản khách được xem!', 'warning');
       if (!isValidEmail(email)) return showToast('Vui lòng nhập email hợp lệ cho tài khoản!', 'warning');
       if (password.length < 6) return showToast('Mật khẩu phải có tối thiểu 6 ký tự!', 'warning');
 
-      const newId = `TK_${Date.now()}`;
-      let avatarUrl = getDefaultAvatar(displayName, '059669');
+      const newId = `${isGuestAcc ? 'KH' : 'TK'}_${Date.now()}`;
+      let avatarUrl = getDefaultAvatar(displayName, isGuestAcc ? '0284c7' : '059669');
       if (avatarFile) {
         try {
           avatarUrl = await compressImageToDataURL(avatarFile, 220, 0.85);
@@ -2005,11 +2148,12 @@
       const maxOrder = secs.reduce((max, s) => Math.max(max, s.order || 0), 0);
       try {
         const uid = await createAuthAccount(email, password);
-        await setDoc(doc(db, "authMap", uid), { accountId: newId, role: 'secretary', locked: false });
-        await setDoc(doc(db, "users", newId), {
-          role: 'secretary', displayName, leaderName, avatarUrl,
-          authEmail: email, authUid: uid, locked: false, order: maxOrder + 1
-        });
+        await setDoc(doc(db, "authMap", uid), isGuestAcc
+          ? { accountId: newId, role: 'guest', locked: false, allowedUnits }
+          : { accountId: newId, role: 'secretary', locked: false });
+        await setDoc(doc(db, "users", newId), isGuestAcc
+          ? { role: 'guest', displayName, leaderName: '', avatarUrl, authEmail: email, authUid: uid, locked: false, allowedUnits }
+          : { role: 'secretary', displayName, leaderName, avatarUrl, authEmail: email, authUid: uid, locked: false, order: maxOrder + 1 });
         await releaseAuthAccount(false);
       } catch (err) {
         await releaseAuthAccount(true);
@@ -2018,7 +2162,9 @@
 
       ['new-sec-name', 'new-sec-leader', 'new-sec-email', 'new-sec-password', 'new-sec-avatar'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('new-sec-avatar-label').innerText = 'Chọn ảnh';
-      showToast(`Đã tạo tài khoản [${displayName}] trên chương trình và Firebase Authentication!`, "success");
+      document.getElementById('new-acc-type').value = 'secretary';
+      toggleNewAccountType();
+      showToast(`Đã tạo tài khoản ${isGuestAcc ? 'khách' : 'thư ký'} [${displayName}] trên chương trình và Firebase Authentication!`, "success");
     };
 
     window.adminUploadUserAvatar = async function(userId, inputEl) {
@@ -2167,6 +2313,7 @@
           editingAdminUnitIdx = null;
           await setDoc(doc(db, "config", "appSettings"), { masterUnits: updated, scheduleHiddenUnits: dupIdx >= 0 ? scheduleHiddenUnits.filter(u => u !== oldName) : [...new Set(scheduleHiddenUnits.map(u => u === oldName ? target : u))] }, { merge: true });
           const count = await renameUnitInDocs(target, affected);
+          await renameInGuestUnits(oldName, target);
           logAudit('unit', null, [{ field: 'unit', from: oldName, to: target }], { detail: `Cập nhật ${count} tờ trình` });
           showToast(`Đã cập nhật đơn vị trình (${count} tờ trình)!`, 'success');
         } catch (err) { showToast('Lỗi cập nhật đơn vị: ' + err.message, 'error'); }
@@ -2504,7 +2651,7 @@
     function renderTablePanel() {
       const box = document.getElementById('tbl-settings-form');
       if (!box) return;
-      const t = tableSettings, isAdmin = currentUserId === 'Admin', isLD = currentUserId === 'Lãnh đạo';
+      const t = tableSettings, isAdmin = currentUserId === 'Admin', isLD = isViewerOnly();
       const cols = TABLE_COLS.filter(([k]) => (k !== 'creator' || isAdmin) && (k !== 'action' || !isLD));
       box.innerHTML = `
         <div class="space-y-3">
@@ -2597,7 +2744,7 @@
     let toTrinhsReady = false;
 
     function notifyNewReceived() {
-      if (currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo') {
+      if (currentUserId && currentUserId !== 'Admin' && !isViewerOnly()) {
         const ids = new Set(reportData.filter(isNewIncomingOtherDoc).map(d => d.id));
         if (toTrinhsReady && newIdsReadyFor === currentUserId) {
           const fresh = reportData.filter(d => ids.has(d.id) && !knownNewIds.has(d.id));
@@ -2713,7 +2860,7 @@
     }
 
     function getOverdueForItem(item) {
-      const isSec = currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+      const isSec = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
       return getOverdueInfo(getItemPerspective(item, isSec ? currentUserId : item.createdBy));
     }
 
@@ -2885,7 +3032,7 @@
     setInterval(renderMarquee, 30000);
 
     function evaluateNotifications() {
-      if (!currentUserId || currentUserId === 'Admin' || currentUserId === 'Lãnh đạo') return;
+      if (!currentUserId || currentUserId === 'Admin' || isViewerOnly()) return;
       notificationsData.forEach(n => {
         if (n.mode !== 'marquee' && Array.isArray(n.recipients) && n.recipients.includes(currentUserId) && !n.readBy?.[currentUserId]
             && n.id !== activeNoticeId && !noticeQueue.some(q => q.id === n.id)) noticeQueue.push(n);
@@ -3001,7 +3148,7 @@
     };
 
     // ----- KHÓA DỮ LIỆU THEO THỜI GIAN (Admin) -----
-    const isDataLockActive = () => dataLockTs > 0 && !!currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+    const isDataLockActive = () => dataLockTs > 0 && !!currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
     const COMPLETION_HOLD_MS = 5 * 60 * 1000;
     let lastLockedSig = '';
 
@@ -3154,7 +3301,7 @@
     }
 
     function calculateStatus(receiveStr, submitStr, approveStr, returnStr, needFollowup = false, isTransferredView = false, itemForTransferCheck = null) {
-      if (currentUserId === 'Lãnh đạo' && itemForTransferCheck) {
+      if (isViewerOnly() && itemForTransferCheck) {
         return calculateLeaderViewStatus(itemForTransferCheck);
       }
 
@@ -3262,7 +3409,8 @@
     function getAccessibleDataRaw() {
       if (!currentUserId) return [];
       if (currentUserId === 'Admin') return reportData;
-      if (currentUserId === 'Lãnh đạo') {
+      if (isGuestUser()) return reportData;
+      if (isViewerOnly()) {
         if (!selectedLeaderFilter) return reportData;
         const matchingSecIds = getSecretariesList()
           .filter(s => (s.leaderName || '').trim() === selectedLeaderFilter)
@@ -3279,7 +3427,7 @@
       const suggestionList = masterUnits.length > 0 ? masterUnits : [...new Set(reportData.map(i => i.unit).filter(Boolean))];
       document.getElementById('unit-suggestions').innerHTML = suggestionList.map(u => `<option value="${escapeHtml(u)}">`).join('');
 
-      const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])];
+      const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])].filter(u => !isGuestUser() || currentAllowedUnits.includes(u));
       const unitOpts = `<option value="">-- Tất cả đơn vị --</option>` + allUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
       document.getElementById('adv-filter-unit').innerHTML = unitOpts;
       renderReportUnitList();
@@ -3332,7 +3480,7 @@
         logAudit('create', { id: docRef.id, unit: normalizedUnit, docNumber: docNumberVal, content: contentVal });
         showToast("Đã nhập thông tin tờ trình mới thành công!", "success");
 
-        if (shouldOpenLinkModal && currentUserId !== 'Lãnh đạo') {
+        if (shouldOpenLinkModal && !isViewerOnly()) {
           openLinkDocModal(docRef.id);
         }
       } catch (err) {
@@ -3341,7 +3489,7 @@
     });
 
     window.directUpdateField = async function(id, field, val) {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       const item = reportData.find(d => d.id === id);
       if (!item) return;
 
@@ -3394,7 +3542,7 @@
     };
 
     window.handleDateKeydown = function(e, id, field) {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       if (e.key === 'Enter') {
         e.preventDefault();
         if (!e.target.value.trim()) e.target.value = getCurrentDateTime();
@@ -3403,7 +3551,7 @@
     };
 
     window.handleOpinionKeydown = function(e, id, isEditMode = false) {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       if (e.key !== 'Enter') return;
 
       if (e.altKey) {
@@ -3429,7 +3577,7 @@
     };
 
     window.toggleEdit = (id) => {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       const lockItem = reportData.find(d => d.id === id);
       if (lockItem && guardLockedItem(lockItem)) return;
       editingId = (editingId === id) ? null : id;
@@ -3437,7 +3585,7 @@
     };
 
     window.saveRowEdit = async function(id) {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       const item = reportData.find(d => d.id === id);
       if (!item) return;
 
@@ -3456,6 +3604,12 @@
           if (!norm.ok) { markCellWarning(el, MILESTONE_FORMAT_MSG); showToast(MILESTONE_FORMAT_MSG, 'warning'); return; }
           el.value = norm.value;
           ms[key] = norm.value;
+        }
+        if (!isOwner && !ms.receiveDate) {
+          const recEl = document.getElementById(`edit-rec-${id}`);
+          markCellWarning(recEl, 'Thời gian nhận không được để trống.');
+          showToast('Thời gian nhận không được để trống.', 'warning');
+          return;
         }
         const msErr = checkMilestones(ms);
         if (msErr) {
@@ -3535,7 +3689,7 @@
     }
 
     window.deleteRecord = function(id) {
-      if (currentUserId === 'Lãnh đạo') return;
+      if (isViewerOnly()) return;
       const item = reportData.find(d => d.id === id);
       if (!item) return;
       if (item.createdBy !== currentUserId && currentUserId !== 'Admin') {
@@ -3606,7 +3760,7 @@
     window.openLinkModalForCurrentDetail = function() {
       if (!activeDetailDocId) return;
       const item = reportData.find(d => d.id === activeDetailDocId);
-      if (!item || currentUserId === 'Lãnh đạo') return;
+      if (!item || isViewerOnly()) return;
       if (item.createdBy !== currentUserId && currentUserId !== 'Admin') {
         return showToast("Chỉ thư ký chủ trì tờ trình hoặc Admin mới có thể liên kết/hủy liên kết.", "warning");
       }
@@ -3742,6 +3896,7 @@
       document.getElementById('transfer-doc-summary').innerHTML = `
         <div class="font-bold text-slate-900">Đơn vị trình: <span class="text-blue-700">${escapeHtml(item.unit)}</span></div>
         <div class="text-slate-700 line-clamp-2">Trích yếu Tờ trình: ${escapeHtml(item.content)}</div>
+        <div class="text-slate-500 text-[11px]">Thời gian nhận tờ trình: <b>${escapeHtml(item.receiveDate || '--')}</b> (thời gian chuyển không được nhỏ hơn mốc này)</div>
       `;
 
       const otherSecs = getSecretariesList().filter(s => s.id !== item.createdBy);
@@ -3768,22 +3923,37 @@
           }
 
           return `
-            <label class="flex items-center justify-between p-3 rounded-xl border-2 ${isChecked ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200 bg-white hover:bg-amber-50/40'} cursor-pointer transition gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <input type="checkbox" class="transfer-sec-checkbox w-4 h-4 text-blue-600 rounded" value="${escapeHtml(sec.id)}" ${isChecked ? 'checked' : ''}>
+            <div class="flex items-center gap-3 p-3 rounded-xl border-2 ${isChecked ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200 bg-white'} transition" data-sec-row="${escapeHtml(sec.id)}">
+              <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" class="transfer-sec-checkbox w-4 h-4 text-blue-600 rounded" value="${escapeHtml(sec.id)}" data-existing="${isChecked ? '1' : '0'}" onchange="onTransferCheckChange(this)" ${isChecked ? 'checked' : ''}>
                 <img src="${avatar}" class="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0">
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 text-xs truncate">${escapeHtml(sec.displayName)}</div>
                   <div class="text-[11px] text-slate-500 truncate">${escapeHtml(sec.leaderName || 'Chưa gán Lãnh đạo')}</div>
                 </div>
+              </label>
+              <div class="transfer-time-wrap hidden w-44 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Thời gian chuyển</div>
+                <input type="text" class="transfer-time-input w-full px-2 py-1 bg-white border-2 border-slate-400 rounded text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-blue-600" data-sec="${escapeHtml(sec.id)}" placeholder="HHmm hoặc dd/mm/yyyy HH:mm">
               </div>
               <div class="shrink-0">${statusBlockHtml}</div>
-            </label>
+            </div>
           `;
         }).join('');
       }
 
       document.getElementById('transfer-modal').classList.remove('hidden');
+    };
+
+    // Tick chọn thư ký mới: hiện ô thời gian chuyển, mặc định là thời gian thực
+    window.onTransferCheckChange = function(cb) {
+      const row = cb.closest('[data-sec-row]');
+      const wrap = row.querySelector('.transfer-time-wrap');
+      const input = row.querySelector('.transfer-time-input');
+      const isNew = cb.checked && cb.dataset.existing !== '1';
+      wrap.classList.toggle('hidden', !isNew);
+      if (isNew) input.value = getCurrentDateTime();
+      else { input.value = ''; clearCellWarning(input); }
     };
 
     window.closeTransferModal = function() {
@@ -3796,9 +3966,29 @@
       const item = reportData.find(d => d.id === activeTransferDocId);
       if (!item) return;
 
-      const checkboxes = document.querySelectorAll('.transfer-sec-checkbox');
+      const checkboxes = [...document.querySelectorAll('.transfer-sec-checkbox')];
       const updatedTransfers = { ...(item.transfers || {}) };
-      const nowStr = getCurrentDateTime();
+      const receiveTs = parseToTimestamp(item.receiveDate);
+
+      // Kiểm tra thời gian chuyển của các thư ký mới được tích chọn
+      const newTimes = {};
+      for (const cb of checkboxes) {
+        if (!cb.checked || updatedTransfers[cb.value]) continue;
+        const input = document.querySelector(`.transfer-time-input[data-sec="${cb.value}"]`);
+        const norm = normalizeMilestoneInput(input?.value);
+        let msg = '';
+        if (!norm.ok) msg = MILESTONE_FORMAT_MSG;
+        const value = norm.ok && norm.value ? norm.value : getCurrentDateTime();
+        const ts = parseToTimestamp(value);
+        if (!msg && receiveTs && ts && ts < receiveTs) msg = `Thời gian chuyển không được nhỏ hơn thời gian nhận tờ trình (${item.receiveDate}).`;
+        if (msg) {
+          markCellWarning(input, msg);
+          showToast(msg, 'warning');
+          return;
+        }
+        newTimes[cb.value] = value;
+      }
+
       let addedCount = 0;
       const addedIds = [], revokedIds = [];
       let revokedCount = 0;
@@ -3808,8 +3998,8 @@
         if (cb.checked) {
           if (!updatedTransfers[secId]) {
             updatedTransfers[secId] = {
-              transferredAt: nowStr,
-              receiveDate: nowStr,
+              transferredAt: newTimes[secId],
+              receiveDate: newTimes[secId],
               submitDate: '',
               approveDate: '',
               returnDate: '',
@@ -3829,7 +4019,7 @@
 
       try {
         await updateDoc(doc(db, "toTrinhs", String(activeTransferDocId)), { transfers: updatedTransfers, participants: [item.createdBy, ...Object.keys(updatedTransfers)] });
-        if (addedIds.length) logAudit('transfer', item, [], { detail: 'Chuyển cho: ' + addedIds.map(getSecretaryDisplayName).join(', ') });
+        if (addedIds.length) logAudit('transfer', item, [], { detail: 'Chuyển cho: ' + addedIds.map(id => `${getSecretaryDisplayName(id)} (${newTimes[id]})`).join(', ') });
         if (revokedIds.length) logAudit('revoke', item, [], { detail: 'Thu hồi từ: ' + revokedIds.map(getSecretaryDisplayName).join(', ') });
         closeTransferModal();
         if (addedCount > 0 && revokedCount > 0) showToast(`Đã chuyển mới cho ${addedCount} thư ký và thu hồi từ ${revokedCount} thư ký!`, "success");
@@ -3865,7 +4055,7 @@
       if (nextBtn) nextBtn.disabled = currIdx < 0 || currIdx >= chain.length - 1;
 
       const linkActionBtn = document.getElementById('detail-link-action-btn');
-      const canManageLink = currentUserId && currentUserId !== 'Lãnh đạo' && (item.createdBy === currentUserId || currentUserId === 'Admin');
+      const canManageLink = currentUserId && !isViewerOnly() && (item.createdBy === currentUserId || currentUserId === 'Admin');
       linkActionBtn?.classList.toggle('hidden', !canManageLink);
 
       const ownerObj = usersMap[item.createdBy] || { displayName: item.createdBy, leaderName: '' };
@@ -3989,7 +4179,7 @@
 
     function updateFilterCounts() {
       const data = getAccessibleData();
-      const isSecretary = currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+      const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
       let cntAll = data.length, cntProc = 0, cntFollow = 0, cntComp = 0, cntOver = 0;
 
       data.forEach(item => {
@@ -4054,7 +4244,7 @@
       }
 
       const creatorName = getSecretaryDisplayName(item.createdBy).toLowerCase();
-      const combinedNotes = currentUserId === 'Lãnh đạo' ? getCombinedLeaderOpinions(item).toLowerCase() : (perspective.notes || '').toLowerCase();
+      const combinedNotes = isViewerOnly() ? getCombinedLeaderOpinions(item).toLowerCase() : (perspective.notes || '').toLowerCase();
       const matchSearch = (
         item.unit?.toLowerCase().includes(search) ||
         item.content?.toLowerCase().includes(search) ||
@@ -4070,7 +4260,7 @@
     }
 
     function isNewIncomingOtherDoc(item) {
-      if (!currentUserId || currentUserId === 'Admin' || currentUserId === 'Lãnh đạo') return false;
+      if (!currentUserId || currentUserId === 'Admin' || isViewerOnly()) return false;
       if (item.createdBy === currentUserId) return false;
       const tData = item.transfers?.[currentUserId];
       if (!tData || !tData.isNewTransfer) return false;
@@ -4078,7 +4268,7 @@
     }
 
     function getPriorityStatusRank(item, isOtherScope = false) {
-      const isLanhDao = currentUserId === 'Lãnh đạo';
+      const isLanhDao = isViewerOnly();
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isLanhDao;
       const p = isSecretary
         ? getItemPerspective(item, currentUserId)
@@ -4112,7 +4302,7 @@
     }
 
     function getItemReceiveTimestamp(item) {
-      const isLanhDao = currentUserId === 'Lãnh đạo';
+      const isLanhDao = isViewerOnly();
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isLanhDao;
       const recStr = isSecretary
         ? getItemPerspective(item, currentUserId).receiveDate
@@ -4194,7 +4384,7 @@
 
     function renderRowHTML(item, idx, isOtherScope = false, showEditExtraCols = false) {
       const isAdmin = currentUserId === 'Admin';
-      const isLanhDao = currentUserId === 'Lãnh đạo';
+      const isLanhDao = isViewerOnly();
       const isSecretary = !isAdmin && !isLanhDao;
 
       const p = isSecretary ? getItemPerspective(item, currentUserId) : {
@@ -4378,7 +4568,7 @@
       applyTableSettings();
       const tbody = document.getElementById('table-body');
       const isAdmin = currentUserId === 'Admin';
-      const isLanhDao = currentUserId === 'Lãnh đạo';
+      const isLanhDao = isViewerOnly();
       const isSecretary = !isAdmin && !isLanhDao;
 
       const editingItem = editingId ? reportData.find(d => d.id === editingId) : null;
@@ -4480,7 +4670,7 @@
     // Lọc đơn vị / trạng thái / chọn ý kiến chỉ đạo chỉ hiện khi tích cột tương ứng
     window.updateReportFilterVisibility = function() {
       const on = (k) => !!document.getElementById(`rep-col-${k}`)?.checked;
-      const isSecretary = currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+      const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
       document.getElementById('report-unit-box')?.classList.toggle('hidden', !on('unit'));
       document.getElementById('report-status-box')?.classList.toggle('hidden', !on('status'));
       document.getElementById('report-opinion-box')?.classList.toggle('hidden', !(on('opinion') && isSecretary));
@@ -4509,7 +4699,7 @@
     function renderReportUnitList() {
       const box = document.getElementById('report-unit-list');
       if (!box) return;
-      const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])];
+      const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])].filter(u => !isGuestUser() || currentAllowedUnits.includes(u));
       const prev = new Map([...box.querySelectorAll('.rep-unit-cb')].map(cb => [cb.value, cb.checked]));
       box.innerHTML = allUnits.map(u => `
         <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" class="rep-unit-cb w-3.5 h-3.5 accent-blue-700" value="${esc(u)}" ${prev.has(u) && !prev.get(u) ? '' : 'checked'}> ${esc(u)}</label>`).join('');
@@ -4525,13 +4715,13 @@
       try { localStorage.setItem('app_report_cols', JSON.stringify(cols.map(c => c.key))); } catch (err) {}
       const unitSet = new Set([...document.querySelectorAll('.rep-unit-cb:checked')].map(cb => cb.value));
       const statusSet = new Set([...document.querySelectorAll('.rep-status-cb:checked')].map(cb => cb.value));
-      const isSecretary = currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+      const isSecretary = currentUserId !== 'Admin' && !isViewerOnly();
       const opinionMode = isSecretary ? (document.querySelector('input[name="rep-opinion-mode"]:checked')?.value || 'mine') : 'all';
       const unitFilterOn = cols.some(c => c.key === 'unit'), statusFilterOn = cols.some(c => c.key === 'status');
       lastReportCols = [REPORT_TT, ...cols];
 
       let periodText = (fromVal || toVal) ? `Từ ${fromVal || '...'} đến ${toVal || '...'}` : 'Toàn bộ thời gian';
-      if (currentUserId === 'Lãnh đạo' && selectedLeaderFilter) periodText += ` • Lãnh đạo phụ trách: ${selectedLeaderFilter}`;
+      if (isViewerOnly() && selectedLeaderFilter) periodText += ` • Lãnh đạo phụ trách: ${selectedLeaderFilter}`;
       document.getElementById('rep-period-label').innerText = periodText;
 
       lastFilteredReportData = getAccessibleData(true).map(item => {
@@ -4543,7 +4733,7 @@
           approveDate: item.approveDate || '',
           returnDate: item.returnDate || '',
           needFollowup: !!item.needFollowup,
-          notes: currentUserId === 'Lãnh đạo' ? getCombinedLeaderOpinions(item) : (item.notes || '')
+          notes: isViewerOnly() ? getCombinedLeaderOpinions(item) : (item.notes || '')
         };
         return {
           ...item,
@@ -4699,7 +4889,7 @@
       return t || (kind !== 'meeting' ? 'Cả ngày' : '');
     }
 
-    const canAddSchedule = () => !!currentUserId && currentUserId !== 'Lãnh đạo';
+    const canAddSchedule = () => !!currentUserId && !isViewerOnly();
     const canEditSchedule = (ev) => currentUserId === 'Admin' || (canAddSchedule() && ev.createdBy === currentUserId);
 
     // Danh sách lãnh đạo theo thứ tự sắp xếp của các thư ký phụ trách
@@ -4937,7 +5127,7 @@
     // =========================================================================
     function renderDashboard() {
       const data = getAccessibleData();
-      const isSecretary = currentUserId && currentUserId !== 'Admin' && currentUserId !== 'Lãnh đạo';
+      const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
 
       let pending = 0, proc = 0, comp = 0, overdue = 0;
       let ownCount = 0, otherCount = 0;
@@ -4985,7 +5175,7 @@
       document.getElementById('stat-total').innerText = data.length;
       if (isSecretary) {
         document.getElementById('stat-sub-breakdown').innerText = `Chủ trì: ${ownCount} • Phối hợp: ${otherCount}`;
-      } else if (currentUserId === 'Lãnh đạo' && selectedLeaderFilter) {
+      } else if (isViewerOnly() && selectedLeaderFilter) {
         document.getElementById('stat-sub-breakdown').innerText = `Lãnh đạo: ${selectedLeaderFilter}`;
       } else {
         document.getElementById('stat-sub-breakdown').innerText = `Toàn hệ thống KBNN (${getSecretariesList().length} thư ký)`;
@@ -5051,6 +5241,8 @@
       if (authMapUnsub) { authMapUnsub(); authMapUnsub = null; }
       if (!user) {
         currentUserId = null;
+        currentRole = null;
+        currentAllowedUnits = [];
         resetNoticeState();
         checkAuth();
         return;
@@ -5063,10 +5255,16 @@
           return;
         }
         currentUserId = snap.data().accountId;
+        currentRole = snap.data().role || null;
+        currentAllowedUnits = snap.data().allowedUnits || [];
         authMapUnsub = onSnapshot(doc(db, "authMap", user.uid), (s) => {
           if (!s.exists() || s.data().locked) {
             signOut(auth);
             showToast('Tài khoản đã bị khóa hoặc thu hồi quyền truy cập!', 'error');
+          } else if (isGuestUser() && JSON.stringify(s.data().allowedUnits || []) !== JSON.stringify(currentAllowedUnits)) {
+            currentAllowedUnits = s.data().allowedUnits || [];
+            stopDataListeners();
+            startDataListeners();
           }
         }, () => {});
         checkAuth();
