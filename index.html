@@ -588,7 +588,7 @@
                   <img id="login-avatar-Lãnh đạo" src="https://placehold.co/80x80/1d4ed8/ffffff?text=LĐ" class="w-10 h-10 rounded-xl object-cover border border-blue-200 shadow-xs">
                   <div>
                     <h4 class="font-bold text-blue-950 text-sm group-hover:text-blue-700">Lãnh đạo KBNN</h4>
-                    <p class="text-[11px] text-blue-700/80 font-medium">Chế độ xem tổng hợp</p>
+                    <p class="text-[11px] text-blue-700/80 font-medium">Chế độ xem cho tài khoản lãnh đạo quản lý</p>
                   </div>
                 </div>
                 <i class="fa-solid fa-user-tie text-blue-600"></i>
@@ -698,10 +698,9 @@
         <div class="bg-purple-50/70 border-2 border-purple-200 rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold text-purple-900 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-user-plus"></i> Thêm Tài Khoản Thư Ký Mới (hiện có <span id="admin-sec-counter">0</span>)
+              <i class="fa-solid fa-user-plus"></i> Thêm Tài khoản mới 
             </h4>
-            <span class="text-[11px] text-purple-700 font-medium">Bắt buộc nhập <b>email</b> và <b>mật khẩu</b> (tối thiểu 6 ký tự)</span>
-          </div>
+            </div>
           <form onsubmit="handleCreateSecretary(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-12">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Loại tài khoản</label>
@@ -757,7 +756,7 @@
       <div id="admin-panel-lock" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
         <div class="bg-rose-50/70 border-2 border-rose-200 rounded-xl p-4 space-y-3">
           <h4 class="text-xs font-extrabold text-rose-900 uppercase flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Khóa dữ liệu theo thời gian</h4>
-          <p class="text-[11px] text-slate-600">Trên các tài khoản Thư ký, tờ trình có thời gian nhận nhỏ hơn hoặc bằng mốc đã chọn và <b>trạng thái đã hoàn thành</b> sẽ bị ẩn, không thể chỉnh sửa hoặc xóa. Tại Tab Báo cáo, tờ trình chưa hoàn thành và tài khoản Lãnh đạo/Admin không bị ảnh hưởng. Tờ trình vừa hoàn thành được giữ lại 5 phút hoặc đến khi ô ý kiến chỉ đạo có nội dung. Tờ trình bị khóa vẫn xem chi tiết và liên kết được. Khi khóa, các thư ký nhận được thông báo dạng pop-up.</p>
+          <p class="text-[11px] text-slate-600">Trên các tài khoản Thư ký, tờ trình có thời gian nhận nhỏ hơn hoặc bằng mốc đã chọn và <b>trạng thái đã hoàn thành</b> sẽ bị ẩn, không thể chỉnh sửa hoặc xóa. Tại Tab Báo cáo, tờ trình chưa hoàn thành và tài khoản Lãnh đạo/Admin không bị ảnh hưởng. Tờ trình vừa hoàn thành được giữ lại 5 phút hoặc đến khi ô ý kiến chỉ đạo có nội dung. Tờ trình bị khóa vẫn xem chi tiết và liên kết được. Khi khóa, các thư ký nhận được thông báo dạng pop-up. <b>Thư ký cũng không thể nhập mới tờ trình có thời gian nhận từ mốc khóa trở về trước; không thể thêm, sửa, xóa lịch công tác bắt đầu từ mốc khóa trở về trước (vẫn xem được).</b></p>
           <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
             <div class="flex-grow">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Khóa đến thời điểm</label>
@@ -1159,7 +1158,7 @@
         </div>
         <div>
           <h1 class="font-extrabold text-base md:text-lg text-white tracking-wide">HỆ THỐNG QUẢN LÝ CÔNG VIỆC</h1>
-          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN</p>
+          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN • Phiên bản 2.4 © Duy Hoàng 2026</p>
         </div>
       </div>
 
@@ -3662,6 +3661,9 @@
 
     // ----- KHÓA DỮ LIỆU THEO THỜI GIAN (Admin) -----
     const isDataLockActive = () => dataLockTs > 0 && !!currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
+    const isTimeLocked = (ts) => isDataLockActive() && !!ts && ts <= dataLockTs;
+    const isScheduleLocked = (date, startTime) => !!date && isTimeLocked(parseToTimestamp(`${isoToDMY(date)} ${startTime || '00:00'}`));
+    const lockedMsg = (what) => `${what} nằm trong thời gian đã khóa (từ ${dataLockLabel} trở về trước), không thể thao tác!`;
     const COMPLETION_HOLD_MS = 5 * 60 * 1000;
     let lastLockedSig = '';
 
@@ -3727,7 +3729,7 @@
           if (recipients.length) {
             await addDoc(collection(db, "notifications"), {
               title: 'Thông báo khóa dữ liệu',
-              message: `Admin đã khóa dữ liệu: các tờ trình có thời gian nhận ≤ ${label} và đã hoàn thành sẽ bị ẩn, không thể chỉnh sửa hoặc xóa.\nCác tờ trình chưa hoàn thành và tab Báo cáo không bị ảnh hưởng. Tờ trình vừa hoàn thành được giữ lại 5 phút hoặc đến khi có ý kiến chỉ đạo; tờ trình bị khóa vẫn xem chi tiết (nháy đúp ở tab Báo cáo) và liên kết được.`,
+              message: `Admin đã khóa dữ liệu: không thể nhập mới tờ trình có thời gian nhận ≤ ${label}; không thể thêm, sửa, xóa lịch công tác bắt đầu ≤ ${label} (vẫn xem được). Ngoài ra, các tờ trình có thời gian nhận ≤ ${label} và đã hoàn thành sẽ bị ẩn, không thể chỉnh sửa hoặc xóa.\nCác tờ trình chưa hoàn thành và tab Báo cáo không bị ảnh hưởng. Tờ trình vừa hoàn thành được giữ lại 5 phút hoặc đến khi có ý kiến chỉ đạo; tờ trình bị khóa vẫn xem chi tiết (nháy đúp ở tab Báo cáo) và liên kết được.`,
               recipients, readBy: {}, createdAt: Date.now(), sender: 'Admin', kind: 'lock'
             });
           }
@@ -3980,6 +3982,7 @@
       const recNorm = normalizeMilestoneInput(rawRec);
       if (!recNorm.ok) return showToast('Thời gian nhận: ' + MILESTONE_FORMAT_MSG, 'error');
       const newReceiveStr = recNorm.value || getCurrentDateTime();
+      if (isTimeLocked(parseToTimestamp(newReceiveStr))) return showToast(lockedMsg('Thời gian nhận'), 'error');
       try {
         const docRef = await addDoc(collection(db, "toTrinhs"), {
           createdBy: currentUserId || 'Thư ký 1',
@@ -4201,6 +4204,10 @@
           markCellWarning(recEl, 'Thời gian nhận không được để trống.');
           showToast('Thời gian nhận không được để trống.', 'warning');
           return;
+        }
+        if (isOwner && ms.receiveDate !== (item.receiveDate || '') && isTimeLocked(parseToTimestamp(ms.receiveDate))) {
+          markCellWarning(document.getElementById(`edit-rec-${id}`), 'Thời gian nhận nằm trong khoảng đã khóa.');
+          return showToast(lockedMsg('Thời gian nhận'), 'error');
         }
         const msErr = checkMilestones(ms);
         if (msErr) {
@@ -5424,7 +5431,7 @@
     }
 
     const canAddSchedule = () => !!currentUserId && !isViewerOnly();
-    const canEditSchedule = (ev) => currentUserId === 'Admin' || (canAddSchedule() && ev.createdBy === currentUserId);
+    const canEditSchedule = (ev) => !isScheduleLocked(ev.date, ev.startTime) && (currentUserId === 'Admin' || (canAddSchedule() && ev.createdBy === currentUserId));
 
     // Danh sách lãnh đạo theo thứ tự sắp xếp của các thư ký phụ trách
     function getLeadersOrdered() {
@@ -5501,7 +5508,7 @@
                 ${(ev.guests || '').trim() ? `<div class="text-xs text-slate-500 mt-0.5"><b>Khách mời:</b> ${escapeHtml(ev.guests.trim())}</div>` : ''}
               </div>`;
             }).join('')}
-            ${editable ? `<button type="button" class="sched-add" onclick="openScheduleModal(null, '${escapeHtml(l)}', '${ds}')" title="Thêm lịch cho ${escapeHtml(l)}"><i class="fa-solid fa-plus"></i></button>` : ''}
+            ${editable && !isScheduleLocked(ds, '23:59') ? `<button type="button" class="sched-add" onclick="openScheduleModal(null, '${escapeHtml(l)}', '${ds}')" title="Thêm lịch cho ${escapeHtml(l)}"><i class="fa-solid fa-plus"></i></button>` : ''}
           </td>`;
         }).join('');
         return `<tr><td class="sched-day p-2 text-center ${ds === todayStr ? 'bg-amber-100' : ''}"><div class="font-extrabold text-slate-900">${DOW_LABELS[d.getDay()]}</div><div class="text-xs font-semibold text-slate-600">${fmt(d)}</div></td>${cells}</tr>`;
@@ -5624,6 +5631,8 @@
       if (!endDate && endTime && startTime && endTime < startTime) return showToast('Giờ kết thúc phải sau giờ bắt đầu!', 'warning');
       const attendeeUnits = [...document.querySelectorAll('.sched-att-unit-cb:checked')].map(c => c.value);
       const eligible = getScheduleUnits();
+      const oldEv = scheduleEditingId ? scheduleData.find(e => e.id === scheduleEditingId) : null;
+      if ((oldEv && isScheduleLocked(oldEv.date, oldEv.startTime)) || isScheduleLocked(date, startTime)) return showToast(lockedMsg('Lịch công tác'), 'error');
       const payload = {
         kind, leader, date, endDate, startTime, endTime, content, location, guests,
         weekKeys: computeWeekKeys(date, endDate || date),
@@ -5647,8 +5656,11 @@
     window.deleteSchedule = function() {
       const id = scheduleEditingId;
       if (!id) return;
+      const ev = scheduleData.find(e => e.id === id);
+      if (ev && isScheduleLocked(ev.date, ev.startTime)) return showToast(lockedMsg('Lịch công tác'), 'error');
       showConfirm('Xóa lịch công tác', 'Bạn có chắc chắn muốn xóa lịch công tác này?', async () => {
         try {
+          if (ev && isScheduleLocked(ev.date, ev.startTime)) return showToast(lockedMsg('Lịch công tác'), 'error');
           await deleteDoc(doc(db, "schedules", id));
           closeScheduleModal();
           showToast('Đã xóa lịch công tác!', 'success');
@@ -5939,7 +5951,7 @@
         data: {
           labels: Object.keys(monthMap),
           datasets: [{
-            label: 'Số tờ trình',
+            label: 'Số lượng tờ trình',
             data: Object.values(monthMap),
             borderColor: '#10b981',
             backgroundColor: 'rgba(16, 185, 129, 0.12)',
