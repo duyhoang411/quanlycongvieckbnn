@@ -550,18 +550,18 @@
     </div>
   </div>
 
-   <!-- MODAL ĐĂNG NHẬP (Thu gọn ~30%, chừa vùng hiển thị logo & tên đơn vị trên ảnh nền) -->
-  <div id="login-modal" style="background-size: cover; background-position: center top; background-repeat: no-repeat;" class="fixed inset-0 z-50 flex items-end justify-center p-4 pb-8 sm:pb-10 overflow-y-auto bg-gradient-to-br from-[#0f2b5b] via-[#1d4ed8] to-[#0b1f44]">
+   <!-- MODAL ĐĂNG NHẬP (Thu gọn ~30%, giới hạn chiều cao để không tràn khi mở danh sách) -->
+  <div id="login-modal" style="background-size: cover; background-position: center top; background-repeat: no-repeat;" class="fixed inset-0 z-50 flex items-end justify-center p-4 pb-6 sm:pb-8 overflow-hidden bg-gradient-to-br from-[#0f2b5b] via-[#1d4ed8] to-[#0b1f44]">
     <!-- Lớp phủ nhẹ để giữ rõ logo và tên đơn vị trên ảnh nền -->
     <div class="fixed inset-0 bg-slate-950/15 pointer-events-none"></div>
 
-    <div class="relative z-10 w-full max-w-[310px] space-y-2">
+    <div class="relative z-10 w-full max-w-[310px] max-h-[calc(100vh-3rem)] flex flex-col">
       <!-- Card đăng nhập chính -->
-      <div class="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-white/70 overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-white/70 overflow-hidden flex flex-col min-h-0">
         <!-- Dải màu trên cùng -->
-        <div class="h-1 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#0ea5e9]"></div>
+        <div class="h-1 shrink-0 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#0ea5e9]"></div>
 
-        <div class="px-5 pt-4 pb-4 space-y-3">
+        <div class="px-5 pt-3.5 pb-3.5 space-y-2.5 overflow-y-auto min-h-0">
           <!-- Tiêu đề (đã bỏ logo KBNN) -->
           <div class="text-center space-y-0.5">
             <h2 class="text-lg font-extrabold text-[#1e3a8a] tracking-wide">ĐĂNG NHẬP</h2>
@@ -569,7 +569,7 @@
           </div>
 
           <!-- Form đăng nhập Email / Mật khẩu -->
-          <form onsubmit="handleEmailLogin(event)" class="space-y-2.5">
+          <form onsubmit="handleEmailLogin(event)" class="space-y-2">
             <div class="space-y-0.5">
               <label for="email-login-input" class="block text-[11px] font-bold text-slate-700">Email đăng nhập</label>
               <div class="relative">
@@ -589,14 +589,14 @@
               </div>
             </div>
 
-            <div id="email-login-error" class="text-[11px] text-rose-600 font-bold hidden bg-rose-50 p-2 rounded-lg border border-rose-200"></div>
-            <div id="email-login-info" class="text-[11px] text-emerald-700 font-bold hidden bg-emerald-50 p-2 rounded-lg border border-emerald-200"></div>
+            <div id="email-login-error" class="text-[11px] text-rose-600 font-bold hidden bg-rose-50 p-1.5 rounded-lg border border-rose-200"></div>
+            <div id="email-login-info" class="text-[11px] text-emerald-700 font-bold hidden bg-emerald-50 p-1.5 rounded-lg border border-emerald-200"></div>
 
             <div class="flex items-center justify-end">
               <button type="button" onclick="forgotPasswordByEmail()" class="text-[11px] text-blue-700 hover:text-blue-900 hover:underline font-semibold">Quên mật khẩu?</button>
             </div>
 
-            <button type="submit" class="w-full bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold py-2 px-4 rounded-lg text-xs shadow-md shadow-blue-900/20 transition flex items-center justify-center gap-1.5">
+            <button type="submit" class="w-full bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold py-1.5 px-4 rounded-lg text-xs shadow-md shadow-blue-900/20 transition flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-right-to-bracket text-[10px]"></i> Đăng nhập
             </button>
           </form>
@@ -609,62 +609,36 @@
           </div>
 
           <!-- Nút mở rộng danh sách Lãnh đạo & Thư ký -->
-          <div class="space-y-2">
-            <button type="button" id="login-accounts-toggle" onclick="toggleLoginAccounts()" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-[11px] font-bold text-slate-700 transition">
+          <div class="space-y-1.5">
+            <button type="button" id="login-accounts-toggle" onclick="toggleLoginAccounts()" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-[11px] font-bold text-slate-700 transition">
               <span><i class="fa-solid fa-users mr-1 text-blue-700"></i> Lãnh đạo & Thư ký (<span id="login-sec-count">0</span>)</span>
               <i id="login-accounts-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform"></i>
             </button>
 
-            <div id="login-accounts-panel" class="hidden space-y-2 pt-0.5">
-              <button onclick="openPasswordModal('Lãnh đạo')" class="w-full p-2 rounded-lg border border-blue-200 bg-blue-50/70 hover:border-blue-500 hover:bg-blue-100/70 flex items-center justify-between transition group text-left">
-                <div class="flex items-center space-x-2">
-                  <img id="login-avatar-Lãnh đạo" src="https://placehold.co/80x80/1d4ed8/ffffff?text=LĐ" class="w-8 h-8 rounded-lg object-cover border border-blue-200 shadow-xs">
-                  <div>
-                    <h4 class="font-bold text-blue-950 text-xs group-hover:text-blue-700">Lãnh đạo KBNN</h4>
-                    <p class="text-[10px] text-blue-700/80 font-medium">Tài khoản lãnh đạo quản lý</p>
+            <div id="login-accounts-panel" class="hidden space-y-1.5 pt-0.5">
+              <button onclick="openPasswordModal('Lãnh đạo')" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:border-blue-500 hover:bg-blue-100/70 flex items-center justify-between transition group text-left">
+                <div class="flex items-center space-x-2 min-w-0">
+                  <img id="login-avatar-Lãnh đạo" src="https://placehold.co/80x80/1d4ed8/ffffff?text=LĐ" class="w-6 h-6 rounded-md object-cover border border-blue-200 shrink-0">
+                  <div class="truncate">
+                    <h4 class="font-bold text-blue-950 text-[11px] leading-tight group-hover:text-blue-700 truncate">Lãnh đạo KBNN</h4>
+                    <p class="text-[9px] text-blue-700/80 font-medium leading-tight truncate">Tài khoản lãnh đạo quản lý</p>
                   </div>
                 </div>
-                <i class="fa-solid fa-user-tie text-blue-600 text-xs"></i>
+                <i class="fa-solid fa-user-tie text-blue-600 text-[11px] shrink-0 ml-1"></i>
               </button>
 
-              <div id="login-secretaries-grid" class="grid grid-cols-1 gap-1.5 max-h-[180px] overflow-y-auto pr-1">
-                <div class="col-span-full py-4 text-center text-[11px] text-slate-400">Đang tải danh sách tài khoản từ Firebase...</div>
+              <div id="login-secretaries-grid" class="grid grid-cols-1 gap-1 max-h-[104px] overflow-y-auto pr-0.5">
+                <div class="col-span-full py-2 text-center text-[10px] text-slate-400">Đang tải danh sách tài khoản từ Firebase...</div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Chân trang nhỏ trong card -->
-        <div class="px-4 py-2 bg-slate-50/90 border-t border-slate-200/80 text-center">
+        <div class="px-4 py-1.5 shrink-0 bg-slate-50/90 border-t border-slate-200/80 text-center">
           <p class="text-[10px] font-medium text-slate-500">Phiên bản 2.5.1 • Văn phòng KBNN © Duy Hoàng 2026</p>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL NHẬP MẬT KHẨU -->
-  <div id="password-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
-    <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-sm w-full p-6 space-y-4">
-      <div class="text-center space-y-1">
-        <div id="pwd-modal-avatar-wrap" class="flex justify-center mb-2"></div>
-        <h3 id="pwd-modal-title" class="text-base font-bold text-slate-900">Xác thực mật khẩu</h3>
-        <p id="pwd-modal-subtitle" class="text-xs text-slate-500">Nhập mật khẩu để truy cập tài khoản</p>
-      </div>
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
-        <div class="relative">
-          <input type="password" id="login-password-input" required class="w-full pr-10 px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-          <button type="button" onclick="togglePasswordVisibility('login-password-input', 'login-password-input-icon')" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
-            <i id="login-password-input-icon" class="fa-solid fa-eye text-xs"></i>
-          </button>
-        </div>
-        <div class="text-right -mt-1"><button type="button" onclick="forgotPassword()" class="text-[11px] text-blue-700 hover:underline font-semibold">Quên mật khẩu?</button></div>
-        <div id="login-error-msg" class="text-xs text-rose-600 font-bold hidden bg-rose-50 p-2 rounded-lg border border-rose-200"></div>
-        <div id="login-info-msg" class="text-xs text-emerald-700 font-bold hidden bg-emerald-50 p-2 rounded-lg border border-emerald-200"></div>
-        <div class="flex space-x-2 pt-1">
-          <button type="button" onclick="closePasswordModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">Hủy</button>
-          <button type="submit" class="w-1/2 bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-xs transition">Đăng nhập</button>
-        </div>
-      </form>
     </div>
   </div>
 
