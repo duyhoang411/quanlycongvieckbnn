@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
     body {
       font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
@@ -181,7 +181,7 @@
     .sched-add { display: block; margin-left: auto; width: 20px; height: 20px; border-radius: 9999px; font-size: 10px; color: #64748b; opacity: .35; }
     #schedule-table td:hover .sched-add { opacity: 1; background: #e2e8f0; }
 
-    .cell-warn { border-style: solid !important; border-color: #e11d48 !important; background: #fff1f2 !important; }
+    .cell-warn { border-style: solid !important; border-color: #e11d48 !important; background-color: #fff1f2 !important; }
     .cell-warn-msg { margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.25; color: #e11d48; text-align: center; }
 
     .banner-logo-blend {
@@ -227,6 +227,258 @@
     #main-doc-table.editing-table .col-action-cell {
       min-width: 92px !important;
     }
+    /* ===== Menu trái (Quản lý tờ trình) ===== */
+    .doc-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #334155; transition: background .15s, color .15s; }
+    .doc-menu-item.hidden { display: none; }
+    .doc-menu-item:hover { background: #f1f5f9; }
+    .doc-menu-item.active { background: #1d4ed8; color: #fff; }
+    .doc-menu-item.parent-active { color: #1d4ed8; background: #eff6ff; }
+    .doc-menu-sub { padding-left: 26px; font-size: 12.5px; font-weight: 600; }
+    .doc-menu-item .menu-ico { width: 16px; text-align: center; font-size: 12px; opacity: .85; flex-shrink: 0; }
+    .doc-menu-item .menu-chev { margin-left: auto; font-size: 10px; transition: transform .15s; }
+    .doc-menu-item .menu-chev.open { transform: rotate(90deg); }
+    .doc-menu-item .menu-badge { margin-left: auto; min-width: 22px; text-align: center; padding: 0 6px; border-radius: 9999px; font-size: 11px; font-weight: 800; background: #e2e8f0; color: #334155; }
+    .doc-menu-item .menu-badge-red { color: #e11d48; }
+    .doc-menu-item .menu-badge-amber { color: #b45309; background: #fef3c7; }
+    .doc-menu-item.active .menu-badge { background: rgba(255,255,255,.25); color: #fff; }
+    /* ===== Biểu tượng lịch ở ô nhập thời gian (bấm vào biểu tượng để mở bảng chọn) ===== */
+    input.dt-input { padding-right: 22px !important; background-repeat: no-repeat; background-position: right 5px center; background-size: 13px 13px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"); }
+    input.dt-input.dt-time { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E"); }
+    input.dt-input:disabled { background-image: none; }
+    /* ===== Lịch công tác trên Dashboard (chỉ xem) ===== */
+    #dash-schedule-table th, #dash-schedule-table td { border: 1px solid #e2e8f0; vertical-align: top; }
+    #dash-schedule-table thead th { background: #1e293b; color: #fff; font-weight: 700; font-size: 14px; }
+    #dash-schedule-table .sched-day-th, #dash-schedule-table .sched-day { position: sticky; left: 0; z-index: 2; min-width: 105px; background: #f8fafc; box-shadow: 2px 0 4px -2px rgba(15, 23, 42, .25); }
+    #dash-schedule-table .sched-day-th { background: #1e293b; z-index: 3; }
+    #dash-schedule-table td.sched-day { vertical-align: middle; text-align: center; }
+    #dash-schedule-table .sched-leader-th, #dash-schedule-table td:not(.sched-day) { min-width: 210px; }
+    .sched-item.sched-ro { cursor: default; }
+    .sched-item.sched-ro:hover { background: #eff6ff; }
+    .sched-item.kind-trip.sched-ro:hover { background: #ecfdf5; }
+    .sched-item.kind-leave.sched-ro:hover { background: #fffbeb; }
+  
+    /* === BẢN 1: TINH CHỈNH HIỆN ĐẠI — GIỮ NGUYÊN NHẬN DIỆN KBNN === */
+    :root {
+      --ui-font: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --ui-radius-sm: 6px;
+      --ui-radius-md: 10px;
+      --ui-radius-lg: 14px;
+      --ui-radius-xl: 16px;
+    }
+
+    body {
+      font-family: var(--ui-font) !important;
+      background-color: #f4f6fa;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Số liệu thẳng hàng dọc */
+    .dt-date-line,
+    .dt-time-line,
+    #main-doc-table td,
+    #main-doc-table th,
+    #view-dashboard h3,
+    #view-dashboard .text-2xl,
+    #view-dashboard .text-3xl,
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Giảm độ dày chữ ở menu trái để phân cấp thị giác rõ ràng hơn */
+    .doc-menu-item {
+      font-weight: 600 !important;
+      letter-spacing: -0.005em;
+    }
+
+    input::-ms-reveal, input::-ms-clear { display: none; }
+
+    /* Chuẩn hóa input, select, textarea từ viền dày cổ điển sang viền mảnh hiện đại */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      border-width: 1px !important;
+      border-color: #cbd5e1;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="email"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none !important;
+      border-color: #1d4ed8 !important;
+      background-color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
+    }
+
+    /* Tiết chế viền dày (border-2) trên card/panel/modal nhưng vẫn giữ điểm nhấn KBNN */
+    .border-2.border-slate-400,
+    .border-2.border-slate-300,
+    .border-2.border-slate-200 {
+      border-width: 1px !important;
+      border-color: #e2e8f0 !important;
+    }
+    .border-2.border-amber-300,
+    .border-2.border-amber-400 {
+      border-width: 1px !important;
+      border-color: rgba(245, 158, 11, 0.55) !important;
+    }
+
+    /* Bảng dữ liệu sạch sẽ hơn */
+    #main-doc-table {
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    #main-doc-table thead th {
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    #main-doc-table tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    /* Cột tiến độ: nới khoảng cách giữa các mốc để đỡ dính nhau */
+    .progress-steps {
+      gap: 6px !important;
+    }
+
+    /* Modal hiện đại & có chiều sâu nhẹ */
+    [id*="modal"] > div,
+    .fixed.inset-0 > div {
+      border-radius: 16px;
+    }
+    .fixed.inset-0.bg-black\/50,
+    .fixed.inset-0.bg-slate-900\/50,
+    .fixed.inset-0.bg-slate-900\/60,
+    .fixed.inset-0.bg-slate-900\/70 {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* Tinh chỉnh Dashboard KPI cho thoáng hơn */
+    #view-dashboard h3 {
+      font-size: 1.65rem !important;
+      line-height: 1.15 !important;
+      letter-spacing: -0.02em;
+    }
+
+    /* Nút bấm mượt hơn */
+    button {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+    }
+    button:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    /* === BẢN 2: ĐỔI TÔNG XÁM-XANH HIỆN ĐẠI (FLUENT / SHADCN STYLE) === */
+    :root {
+      --sb-bg: #f1f5f9;
+      --sb-surface: #ffffff;
+      --sb-surface-muted: #f8fafc;
+      --sb-border: #e2e8f0;
+      --sb-border-strong: #cbd5e1;
+      --sb-ink: #0f172a;
+      --sb-ink-muted: #475569;
+      --sb-primary: #2563eb;
+      --sb-primary-hover: #1d4ed8;
+      --sb-slate-header: #1e293b;
+      --sb-slate-header-2: #334155;
+      --sb-accent-soft: #eff6ff;
+      --sb-accent-border: #bfdbfe;
+    }
+
+    body {
+      background-color: var(--sb-bg) !important;
+      color: var(--sb-ink) !important;
+    }
+
+    /* Chuyển Header & Thanh Nav sang tông Xám-Xanh dịu mắt */
+    header,
+    .bg-blue-950,
+    .bg-blue-900 {
+      background-color: var(--sb-slate-header) !important;
+      background-image: linear-gradient(135deg, #1e293b 0%, #27364b 100%) !important;
+      border-color: rgba(148, 163, 184, 0.25) !important;
+    }
+    .bg-blue-800 {
+      background-color: var(--sb-slate-header-2) !important;
+    }
+    .hover\:bg-blue-800:hover,
+    .hover\:bg-blue-900:hover {
+      background-color: #334155 !important;
+    }
+    .text-blue-900,
+    .text-blue-950 {
+      color: #1e293b !important;
+    }
+    .border-blue-900,
+    .border-blue-800 {
+      border-color: #cbd5e1 !important;
+    }
+
+    /* Làm dịu toàn bộ tông vàng hổ phách gắt sang xám-xanh / steel blue */
+    .border-amber-300,
+    .border-amber-400,
+    .border-amber-500 {
+      border-color: var(--sb-border-strong) !important;
+    }
+    .bg-amber-400,
+    .bg-amber-500 {
+      background-color: var(--sb-primary) !important;
+      color: #ffffff !important;
+    }
+    .hover\:bg-amber-500:hover,
+    .hover\:bg-amber-600:hover {
+      background-color: var(--sb-primary-hover) !important;
+    }
+    .bg-amber-50,
+    .bg-amber-100 {
+      background-color: var(--sb-accent-soft) !important;
+      color: #1e40af !important;
+      border-color: var(--sb-accent-border) !important;
+    }
+    .text-amber-300,
+    .text-amber-400 {
+      color: #93c5fd !important;
+    }
+    .text-amber-700,
+    .text-amber-800,
+    .text-amber-900 {
+      color: #1e3a8a !important;
+    }
+
+    /* Đổ bóng nhẹ kiểu Fluent/shadcn cho Card & Bảng */
+    .bg-white.rounded-xl,
+    .bg-white.rounded-2xl,
+    .bg-white.rounded-lg {
+      border: 1px solid var(--sb-border) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03) !important;
+    }
+
+    /* Bảng dữ liệu tông xám-xanh tinh tế */
+    #main-doc-table thead th {
+      background-color: #f1f5f9 !important;
+      color: #334155 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    #main-doc-table tbody tr:hover {
+      background-color: #f8fafc !important;
+    }
+
+    /* Thanh cuộn tinh tế hơn */
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
   </style>
 </head>
 <body class="bg-[#f8fafc] text-slate-900 min-h-screen flex flex-col text-sm font-medium">
@@ -240,6 +492,7 @@
     <button type="button" onclick="saveColumnResize()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu độ rộng</button>
   </div>
   <div id="field-hint-tip" class="hidden fixed z-[120] max-w-xs px-3 py-2 rounded-lg bg-slate-900 text-white text-[11px] font-semibold leading-relaxed shadow-xl pointer-events-none"></div>
+  <div id="dtp-popup" class="hidden fixed z-[130] bg-white rounded-xl shadow-2xl border-2 border-amber-300 p-3 w-[19rem] max-w-[calc(100vw-16px)] text-slate-800"></div>
 
   <div id="custom-confirm-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[90] hidden flex items-center justify-center p-4">
     <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-md w-full p-6 space-y-4">
@@ -259,45 +512,98 @@
     </div>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP -->
-  <div id="login-modal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-2xl w-full p-6 sm:p-8 space-y-6 my-auto">
-      <div class="text-center space-y-2">
-        <div class="w-16 h-16 bg-blue-950 rounded-2xl flex items-center justify-center mx-auto shadow-sm border border-blue-800 p-1 overflow-hidden">
-          <img id="login-kbnn-logo" src="https://qlvb.vst.gov.vn/assets/brand/logo_login.png" onerror="this.src='https://placehold.co/96x96/172554/ffffff?text=KBNN'" alt="Logo KBNN" class="w-full h-full object-contain banner-logo-blend">
-        </div>
-        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">ĐĂNG NHẬP HỆ THỐNG QUẢN LÝ CÔNG VIỆC</h2>
-        <p class="text-xs text-slate-600">Chọn tài khoản để truy cập</p>
-      </div>
+  <!-- MODAL ĐĂNG NHẬP (Phong cách QLVB KBNN) -->
+  <div id="login-modal" style="background-size: cover; background-position: center; background-repeat: no-repeat;" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-gradient-to-br from-[#0f2b5b] via-[#1d4ed8] to-[#0b1f44]">
+    <!-- Lớp phủ nhẹ để card nổi bật trên nền ảnh (nếu có background.jpg) -->
+    <div class="fixed inset-0 bg-slate-950/35 pointer-events-none"></div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button onclick="openPasswordModal('Lãnh đạo')" class="p-3.5 rounded-xl border-2 border-blue-200 bg-blue-50/60 hover:border-blue-500 hover:bg-blue-50 flex items-center justify-between transition group text-left">
-          <div class="flex items-center space-x-3">
-            <img id="login-avatar-Lãnh đạo" src="https://placehold.co/80x80/1d4ed8/ffffff?text=LĐ" class="w-11 h-11 rounded-xl object-cover border border-blue-200 shadow-xs">
-            <div>
-              <h4 class="font-bold text-blue-950 text-sm group-hover:text-blue-700">Lãnh đạo KBNN</h4>
+    <div class="relative z-10 w-full max-w-[440px] my-auto space-y-3">
+      <!-- Card đăng nhập chính -->
+      <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/60 overflow-hidden">
+        <!-- Dải màu trên cùng -->
+        <div class="h-1.5 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#0ea5e9]"></div>
+
+        <div class="px-7 pt-7 pb-6 space-y-5">
+          <!-- Logo & Tiêu đề -->
+          <div class="text-center space-y-2.5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#172554] flex items-center justify-center shadow-md border border-blue-900/40 p-1.5 overflow-hidden">
+              <img id="login-kbnn-logo" src="https://qlvb.vst.gov.vn/assets/brand/logo_login.png" onerror="this.src='https://placehold.co/96x96/172554/ffffff?text=KBNN'" alt="Logo KBNN" class="w-full h-full object-contain banner-logo-blend">
+            </div>
+            <div class="space-y-0.5">
+              <h2 class="text-2xl font-extrabold text-[#1e3a8a] tracking-wide">ĐĂNG NHẬP</h2>
+              <p class="text-xs font-semibold text-slate-500">Hệ thống Quản lý công việc</p>
             </div>
           </div>
-          <i class="fa-solid fa-user-tie text-blue-600"></i>
-        </button>
 
-        <button onclick="openPasswordModal('Admin')" class="p-3.5 rounded-xl border-2 border-purple-200 bg-purple-50/60 hover:border-purple-500 hover:bg-purple-50 flex items-center justify-between transition group text-left">
-          <div class="flex items-center space-x-3">
-            <div class="w-11 h-11 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">AD</div>
-            <div>
-              <h4 class="font-bold text-purple-950 text-sm group-hover:text-purple-700">Admin</h4>
+          <!-- Form đăng nhập Email / Mật khẩu -->
+          <form onsubmit="handleEmailLogin(event)" class="space-y-3.5">
+            <div class="space-y-1">
+              <label for="email-login-input" class="block text-xs font-bold text-slate-700">Email đăng nhập</label>
+              <div class="relative">
+                <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="email" id="email-login-input" required autocomplete="off" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="email-login-password" class="block text-xs font-bold text-slate-700">Mật khẩu</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="password" id="email-login-password" required autocomplete="off" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+                <button type="button" onclick="togglePasswordVisibility('email-login-password', 'email-login-password-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none p-1" aria-label="Hiện hoặc ẩn mật khẩu">
+                  <i id="email-login-password-icon" class="fa-solid fa-eye text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="email-login-error" class="text-xs text-rose-600 font-bold hidden bg-rose-50 p-2.5 rounded-lg border border-rose-200"></div>
+            <div id="email-login-info" class="text-xs text-emerald-700 font-bold hidden bg-emerald-50 p-2.5 rounded-lg border border-emerald-200"></div>
+
+            <div class="flex items-center justify-end">
+              <button type="button" onclick="forgotPasswordByEmail()" class="text-xs text-blue-700 hover:text-blue-900 hover:underline font-semibold">Quên mật khẩu?</button>
+            </div>
+
+            <button type="submit" class="w-full bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-md shadow-blue-900/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket text-xs"></i> Đăng nhập
+            </button>
+          </form>
+
+          <!-- Phân cách -->
+          <div class="relative flex items-center py-0.5">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="shrink-0 mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Hoặc đăng nhập nhanh</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
+          <!-- Nút mở rộng danh sách Lãnh đạo & Thư ký (giữ nguyên tính năng cũ) -->
+          <div class="space-y-2.5">
+            <button type="button" id="login-accounts-toggle" onclick="toggleLoginAccounts()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-xs font-bold text-slate-700 transition">
+              <span><i class="fa-solid fa-users mr-1.5 text-blue-700"></i> Tài khoản Lãnh đạo & Thư ký (<span id="login-sec-count">0</span>)</span>
+              <i id="login-accounts-chevron" class="fa-solid fa-chevron-down text-[11px] text-slate-500 transition-transform"></i>
+            </button>
+
+            <div id="login-accounts-panel" class="hidden space-y-2.5 pt-1">
+              <button onclick="openPasswordModal('Lãnh đạo')" class="w-full p-3 rounded-xl border border-blue-200 bg-blue-50/70 hover:border-blue-500 hover:bg-blue-100/70 flex items-center justify-between transition group text-left">
+                <div class="flex items-center space-x-3">
+                  <img id="login-avatar-Lãnh đạo" src="https://placehold.co/80x80/1d4ed8/ffffff?text=LĐ" class="w-10 h-10 rounded-xl object-cover border border-blue-200 shadow-xs">
+                  <div>
+                    <h4 class="font-bold text-blue-950 text-sm group-hover:text-blue-700">Lãnh đạo KBNN</h4>
+                    <p class="text-[11px] text-blue-700/80 font-medium">Chế độ xem tổng hợp</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-user-tie text-blue-600"></i>
+              </button>
+
+              <div id="login-secretaries-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[260px] overflow-y-auto pr-1">
+                <div class="col-span-full py-5 text-center text-xs text-slate-400">Đang tải danh sách tài khoản từ Firebase...</div>
+              </div>
             </div>
           </div>
-          <i class="fa-solid fa-crown text-purple-600"></i>
-        </button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Tài khoản Thư ký (<span id="login-sec-count">0</span>)</span>
         </div>
-        <div id="login-secretaries-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[320px] overflow-y-auto pr-1">
-          <div class="col-span-full py-6 text-center text-xs text-slate-400">Đang tải danh sách tài khoản từ Firebase...</div>
+
+        <!-- Chân trang nhỏ trong card -->
+        <div class="px-6 py-3 bg-slate-50/90 border-t border-slate-200/80 text-center">
+          <p class="text-[11px] font-medium text-slate-500">Phiên bản 2.5.1 • Văn phòng KBNN © Duy Hoàng 2026</p>
         </div>
       </div>
     </div>
@@ -312,7 +618,12 @@
         <p id="pwd-modal-subtitle" class="text-xs text-slate-500">Nhập mật khẩu để truy cập tài khoản</p>
       </div>
       <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
-        <input type="password" id="login-password-input" placeholder="Nhập mật khẩu..." required class="w-full px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <div class="relative">
+          <input type="password" id="login-password-input" required class="w-full pr-10 px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <button type="button" onclick="togglePasswordVisibility('login-password-input', 'login-password-input-icon')" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+            <i id="login-password-input-icon" class="fa-solid fa-eye text-xs"></i>
+          </button>
+        </div>
         <div class="text-right -mt-1"><button type="button" onclick="forgotPassword()" class="text-[11px] text-blue-700 hover:underline font-semibold">Quên mật khẩu?</button></div>
         <div id="login-error-msg" class="text-xs text-rose-600 font-bold hidden bg-rose-50 p-2 rounded-lg border border-rose-200"></div>
         <div id="login-info-msg" class="text-xs text-emerald-700 font-bold hidden bg-emerald-50 p-2 rounded-lg border border-emerald-200"></div>
@@ -369,7 +680,11 @@
             <button id="admin-subtab-notify" onclick="switchAdminSubTab('notify')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
               <i class="fa-solid fa-bell mr-1"></i> Gửi thông báo
             </button>
-            <button id="admin-subtab-audit" onclick="switchAdminSubTab('audit')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
+            <button id="admin-subtab-export" onclick="switchAdminSubTab('export')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
+              <i class="fa-solid fa-file-excel mr-1"></i> Xuất dữ liệu
+            </button>
+            
+<button id="admin-subtab-audit" onclick="switchAdminSubTab('audit')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
               <i class="fa-solid fa-clock-rotate-left mr-1"></i> Nhật ký
             </button>
           </div>
@@ -397,11 +712,11 @@
             </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên riêng Thư ký *</label>
-              <input type="text" id="new-sec-name" placeholder="VD: Hoàng Văn Duy" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
+              <input type="text" id="new-sec-name" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
             <div id="new-sec-leader-box" class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Tên Lãnh đạo phụ trách *</label>
-              <input type="text" id="new-sec-leader" placeholder="VD: GĐ Phạm Đức Thắng" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
+              <input type="text" id="new-sec-leader" required class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Ảnh đại diện</label>
@@ -416,11 +731,11 @@
             </div>
             <div class="sm:col-span-5">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Email đăng nhập / nhận link đổi mật khẩu *</label>
-              <input type="email" id="new-sec-email" placeholder="VD: duyhv@vst.gov.vn" required autocomplete="off" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
+              <input type="email" id="new-sec-email" required autocomplete="off" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Mật khẩu * (tối thiểu 6 ký tự)</label>
-              <input type="password" id="new-sec-password" placeholder="Nhập mật khẩu cho tài khoản" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
+              <input type="password" id="new-sec-password" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-purple-600 focus:outline-none">
             </div>
             <div class="sm:col-span-3">
               <button type="submit" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-2 px-3 rounded-lg text-xs shadow transition h-[36px]">
@@ -458,8 +773,10 @@
       <div id="admin-panel-notify" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
         <div class="bg-amber-50/70 border-2 border-amber-300 rounded-xl p-4 space-y-3">
           <h4 class="text-xs font-extrabold text-amber-900 uppercase flex items-center gap-1.5"><i class="fa-solid fa-bell"></i> Gửi thông báo tới Thư ký</h4>
-          <input type="text" id="notice-title-input" placeholder="Tiêu đề (không bắt buộc)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none">
-          <textarea id="notice-message-input" rows="4" placeholder="Nhập nội dung thông báo..." class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+          <label for="notice-title-input" class="block text-[11px] font-bold text-slate-700">Tiêu đề (không bắt buộc)</label>
+          <input type="text" id="notice-title-input" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          <label for="notice-message-input" class="block text-[11px] font-bold text-slate-700">Nội dung thông báo</label>
+          <textarea id="notice-message-input" rows="4" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Hình thức gửi</label>
@@ -494,7 +811,24 @@
         <div id="notice-history" class="space-y-2"></div>
       </div>
 
-      <div id="admin-panel-audit" class="hidden overflow-y-auto space-y-3 pr-1 flex-grow">
+      <div id="admin-panel-export" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-emerald-900"><i class="fa-solid fa-file-excel mr-1"></i> Xuất dữ liệu ra Excel</h4>
+          <p class="text-xs text-slate-600">Để trống cả hai ô ngày để xuất toàn bộ. Tờ trình lọc theo thời gian nhận ban đầu, lịch công tác lọc theo ngày diễn ra.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-700">Từ ngày<input type="text" id="export-from" class="mt-1 w-full px-3 py-2 bg-white border border-slate-300 text-xs font-semibold"></label>
+            <label class="text-xs font-bold text-slate-700">Đến ngày<input type="text" id="export-to" class="mt-1 w-full px-3 py-2 bg-white border border-slate-300 text-xs font-semibold"></label>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-800">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="export-docs" checked> Tờ trình và quá trình xử lý</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="export-sched" checked> Lịch công tác Lãnh đạo KBNN</label>
+          </div>
+          <button type="button" id="export-btn" onclick="exportAllData()" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-lg text-xs"><i class="fa-solid fa-download mr-1"></i> Tải file Excel</button>
+        </div>
+      </div>
+
+      
+<div id="admin-panel-audit" class="hidden overflow-y-auto space-y-3 pr-1 flex-grow">
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="audit-search" oninput="renderAuditLog()" placeholder="Tìm theo người thực hiện, tờ trình, nội dung thay đổi..." class="flex-grow px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none">
           <select id="audit-action-filter" onchange="renderAuditLog()" class="px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none">
@@ -514,7 +848,7 @@
             <i class="fa-solid fa-building-circle-check"></i> Thêm Đơn Vị Vào Danh Mục Chuẩn
           </h4>
           <form onsubmit="handleAddMasterUnit(event)" class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="new-master-unit-input" placeholder="Nhập tên viết tắt của đơn vị (VD: Ban KTNN)..." required class="flex-grow px-3.5 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <input type="text" id="new-master-unit-input" required class="flex-grow px-3.5 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none">
             <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg text-xs shadow transition shrink-0">
               <i class="fa-solid fa-plus mr-1"></i> Thêm
             </button>
@@ -686,6 +1020,24 @@
     </div>
   </div>
 
+  <!-- POPUP SỬA THÔNG TIN TỜ TRÌNH -->
+  <div id="edit-doc-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[65] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-amber-300 max-w-3xl w-full p-5 space-y-3 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-amber-200 pb-2 gap-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 uppercase flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-blue-700"></i> Sửa thông tin tờ trình</h3>
+          <p id="edit-doc-subtitle" class="text-[11px] text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition shrink-0" title="Hủy"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      <div id="edit-doc-body" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-amber-200">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-xs transition">Hủy</button>
+        <button type="button" onclick="saveEditModal()" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LỊCH CÔNG TÁC: THÊM / SỬA -->
   <div id="schedule-modal" onclick="if(event.target === this) closeScheduleModal()" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl border-2 border-amber-300 max-w-2xl w-full p-5 space-y-3 my-auto max-h-[92vh] overflow-y-auto">
@@ -707,21 +1059,21 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label id="sched-date-label" class="block text-xs font-bold text-slate-700 mb-1">Ngày *</label>
-            <input type="text" id="sched-date" placeholder="dd/mm/yyyy" onblur="normalizeSchedDate(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input type="text" id="sched-date" onblur="normalizeSchedDate(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
           <div>
             <label id="sched-start-label" class="block text-xs font-bold text-slate-700 mb-1">Giờ bắt đầu *</label>
-            <input type="text" id="sched-start" placeholder="HH:mm (VD: 0830)" onblur="normalizeSchedTime(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input type="text" id="sched-start" onblur="normalizeSchedTime(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div id="sched-enddate-wrap" class="hidden">
             <label class="block text-xs font-bold text-slate-700 mb-1">Đến ngày</label>
-            <input type="text" id="sched-enddate" placeholder="dd/mm/yyyy (trống = 1 ngày)" onblur="normalizeSchedDate(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input type="text" id="sched-enddate" onblur="normalizeSchedDate(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
           <div id="sched-endtime-wrap">
             <label class="block text-xs font-bold text-slate-700 mb-1">Giờ kết thúc</label>
-            <input type="text" id="sched-end" placeholder="..." onblur="normalizeSchedTime(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input type="text" id="sched-end" onblur="normalizeSchedTime(this)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
         </div>
         <div class="sm:col-span-2">
@@ -748,7 +1100,7 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Khách mời</label>
-        <input type="text" id="sched-guests" placeholder="Nhập khách mời (nếu có)" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <input type="text" id="sched-guests" class="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
       </div>
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-200">
         <button type="button" id="sched-delete-btn" onclick="deleteSchedule()" class="hidden px-3 py-2 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-300 rounded-xl text-xs font-bold transition"><i class="fa-solid fa-trash-can mr-1"></i> Xóa</button>
@@ -807,7 +1159,7 @@
         </div>
         <div>
           <h1 class="font-extrabold text-base md:text-lg text-white tracking-wide">HỆ THỐNG QUẢN LÝ CÔNG VIỆC</h1>
-          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN • Phiên bản 2.4 © Duy Hoàng 2026</p>
+          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN</p>
         </div>
       </div>
 
@@ -857,9 +1209,6 @@
         <button id="main-tab-data" onclick="switchMainTab('data')" class="py-2.5 px-3 text-sm font-bold border-b-4 border-transparent text-slate-700 hover:text-blue-900 hover:bg-white/50 rounded-t-lg flex items-center gap-2 whitespace-nowrap transition">
           <i class="fa-solid fa-list-check text-blue-700 uppercase"></i> QUẢN LÝ TỜ TRÌNH
         </button>
-        <button id="main-tab-report" onclick="switchMainTab('report')" class="py-2.5 px-3 text-sm font-bold border-b-4 border-transparent text-slate-700 hover:text-blue-900 hover:bg-white/50 rounded-t-lg flex items-center gap-2 whitespace-nowrap transition">
-          <i class="fa-solid fa-file-lines text-emerald-600 uppercase"></i> BÁO CÁO
-        </button>
         <button id="main-tab-schedule" onclick="switchMainTab('schedule')" class="py-2.5 px-3 text-sm font-bold border-b-4 border-transparent text-slate-700 hover:text-blue-900 hover:bg-white/50 rounded-t-lg flex items-center gap-2 whitespace-nowrap transition">
           <i class="fa-solid fa-calendar-days text-rose-600 uppercase"></i> LỊCH CÔNG TÁC
         </button>
@@ -888,7 +1237,7 @@
 
     <!-- VIEW 1: DASHBOARD THỐNG KÊ -->
     <section id="view-dashboard" class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
         <div class="bg-[#ffffff] p-4 rounded-xl border border-slate-300 shadow-xs">
           <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Tổng Tờ Trình</span>
           <h3 id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</h3>
@@ -901,6 +1250,10 @@
         <div class="bg-white p-4 rounded-xl border border-rose-300 shadow-xs">
           <span class="text-xs font-bold text-rose-700 uppercase tracking-wider">Quá Hạn Xử Lý</span>
           <h3 id="stat-overdue" class="text-2xl font-extrabold text-rose-700 mt-1">0</h3>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-amber-300 shadow-xs" title="Tờ trình đang xử lý còn dưới 3 giờ tới hạn xử lý (hoặc tới 17h00 nếu hạn xử lý sau 17h00)">
+          <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Cảnh Báo Đến Hạn</span>
+          <h3 id="stat-due-soon" class="text-2xl font-extrabold text-amber-600 mt-1">0</h3>
         </div>
         <div class="bg-[#ffffff] p-4 rounded-xl border border-slate-300 shadow-xs">
           <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Đang Trình</span>
@@ -916,7 +1269,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="bg-[#ffffff] p-4 rounded-xl border border-slate-300 shadow-xs">
           <h4 class="font-bold text-slate-800 mb-3 text-xs flex items-center gap-2"><i class="fa-solid fa-chart-bar text-blue-600 uppercase"></i> TOP 10 ĐƠN VỊ TRÌNH NHIỀU NHẤT</h4>
           <div class="h-60"><canvas id="chart-unit"></canvas></div>
@@ -925,47 +1278,96 @@
           <h4 class="font-bold text-slate-800 mb-3 text-xs flex items-center gap-2"><i class="fa-solid fa-chart-line text-emerald-600 uppercase"></i> THEO DÕI TỜ TRÌNH THEO THÁNG</h4>
           <div class="h-60"><canvas id="chart-month"></canvas></div>
         </div>
+        <div class="bg-[#ffffff] p-4 rounded-xl border border-slate-300 shadow-xs">
+          <h4 class="font-bold text-slate-800 mb-3 text-xs flex items-center gap-2"><i class="fa-solid fa-ranking-star text-rose-600"></i> TOP 5 ĐƠN VỊ CÓ NHIỀU TỜ TRÌNH QUÁ HẠN NHẤT</h4>
+          <div class="h-60 relative">
+            <canvas id="chart-overdue-unit"></canvas>
+            <div id="chart-overdue-empty" class="hidden absolute inset-0 flex items-center justify-center text-xs font-semibold text-slate-400">Chưa có tờ trình quá hạn</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#ffffff] p-4 rounded-xl border border-slate-300 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="font-bold text-slate-800 text-xs flex items-center gap-2 uppercase"><i class="fa-solid fa-calendar-days text-rose-600"></i> Lịch công tác của Lãnh đạo KBNN: hôm nay và 2 ngày tiếp theo</h4>
+        </div>
+        <div class="overflow-x-auto border-2 border-slate-300 rounded-xl">
+          <table id="dash-schedule-table" class="w-full text-[13.5px] border-collapse">
+            <thead id="dash-schedule-thead"></thead>
+            <tbody id="dash-schedule-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- VIEW 2: QUẢN LÝ & THEO DÕI TỜ TRÌNH -->
-    <section id="view-data" class="hidden space-y-2">
+    <!-- VIEW 2: QUẢN LÝ TỜ TRÌNH (menu trái + nội dung) -->
+    <section id="view-data" class="hidden">
+      <div class="flex items-start gap-3">
 
+        <!-- MENU TRÁI -->
+        <aside id="doc-sidebar" class="shrink-0 w-56 bg-white border border-slate-300 rounded-xl shadow-xs self-start sticky top-14 max-h-[calc(100vh-4.5rem)] overflow-y-auto">
+          <div class="flex items-center justify-between px-3 py-2 border-b border-slate-200">
+            <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700"><i class="fa-solid fa-bars text-blue-700 mr-1.5"></i> Menu</span>
+            <button type="button" onclick="toggleSidebar()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-600 transition" title="Ẩn menu"><i class="fa-solid fa-angles-left text-xs"></i></button>
+          </div>
+          <nav class="p-1.5 space-y-0.5">
+            <button type="button" id="menu-processing-btn" data-pane="processing" onclick="selectDocPane('processing')" class="doc-menu-item active"><i class="fa-solid fa-hourglass-half menu-ico"></i><span>Tờ trình đang xử lý</span><span id="cnt-processing" class="menu-badge">0</span></button>
+            <div id="menu-processing-sub" class="space-y-0.5">
+              <button type="button" data-pane="proc_overdue" onclick="selectDocPane('proc_overdue')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-triangle-exclamation menu-ico"></i><span>Quá hạn</span><span id="cnt-proc-overdue" class="menu-badge menu-badge-red">0</span></button>
+              <button type="button" data-pane="proc_due" onclick="selectDocPane('proc_due')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-bell menu-ico"></i><span>Cảnh báo đến hạn</span><span id="cnt-proc-due" class="menu-badge menu-badge-amber">0</span></button>
+            </div>
+            <button type="button" data-pane="create" onclick="selectDocPane('create')" class="doc-menu-item"><i class="fa-solid fa-file-circle-plus menu-ico"></i><span>Tạo mới tờ trình</span></button>
+            <button type="button" id="menu-lookup-btn" onclick="toggleLookupMenu()" class="doc-menu-item"><i class="fa-solid fa-folder-open menu-ico"></i><span>Tra cứu</span><i id="menu-lookup-chevron" class="fa-solid fa-chevron-right menu-chev"></i></button>
+            <div id="menu-lookup-sub" class="hidden space-y-0.5">
+              <button type="button" data-pane="followup" onclick="selectDocPane('followup')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-eye menu-ico"></i><span>Cần theo dõi</span><span id="cnt-followup" class="menu-badge">0</span></button>
+              <button type="button" data-pane="completed" onclick="selectDocPane('completed')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-circle-check menu-ico"></i><span>Đã hoàn thành</span><span id="cnt-completed" class="menu-badge">0</span></button>
+              <button type="button" data-pane="overdue" onclick="selectDocPane('overdue')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-triangle-exclamation menu-ico"></i><span>Quá hạn</span><span id="cnt-overdue" class="menu-badge menu-badge-red">0</span></button>
+            </div>
+            <button type="button" data-pane="search" onclick="selectDocPane('search')" class="doc-menu-item"><i class="fa-solid fa-magnifying-glass menu-ico"></i><span>Tìm kiếm</span></button>
+            <button type="button" data-pane="report" onclick="selectDocPane('report')" class="doc-menu-item"><i class="fa-solid fa-file-lines menu-ico"></i><span>Báo cáo</span></button>
+          </nav>
+        </aside>
+        <button type="button" id="doc-sidebar-rail" onclick="toggleSidebar()" class="hidden shrink-0 w-9 h-9 rounded-lg bg-white border border-slate-300 shadow-xs hover:bg-slate-100 text-blue-800 sticky top-14 transition" title="Hiện menu"><i class="fa-solid fa-bars"></i></button>
+
+        <!-- NỘI DUNG THEO MỤC ĐÃ CHỌN -->
+        <div class="flex-1 min-w-0 space-y-2">
+
+          <div id="pane-create" class="hidden">
       <!-- FORM NHẬP TỜ TRÌNH MỚI -->
       <div id="input-form-container" class="bg-[#ffffff] px-3.5 py-2.5 rounded-xl border-2 border-amber-400 shadow-xs space-y-2">
         <div class="flex flex-wrap items-center justify-between border-b border-amber-200 pb-1.5 gap-2">
           <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
-            <button type="button" onclick="toggleInputForm()" class="flex items-center gap-1.5 uppercase"><i id="input-form-chevron" class="fa-solid fa-chevron-right text-blue-700 text-xs w-3"></i><i class="fa-solid fa-plus-circle text-blue-700 text-sm"></i> Thêm tờ trình mới</button>
+            <i class="fa-solid fa-plus-circle text-blue-700 text-sm"></i> Thêm tờ trình mới
           </h3>
-          <label id="input-link-label" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-950 text-xs font-bold cursor-pointer select-none transition" title="Liên kết với tờ trình có nội dung liên quan">
+          <label id="input-link-label" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-950 text-xs font-bold cursor-pointer select-none transition" title="Liên kết với tờ trình có nội dung liên quan">
             <input type="checkbox" id="input-link-checkbox" class="w-3.5 h-3.5 accent-indigo-700 rounded cursor-pointer">
             <span>Liên kết</span>
           </label>
         </div>
 
-        <form id="input-form" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-start">
+        <form id="input-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-start">
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Số ký hiệu</label>
-            <input type="text" id="input-doc-number" placeholder="Nhập số ký hiệu tờ trình" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <input type="text" id="input-doc-number" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
           </div>
           <div class="lg:col-span-2">
-            <label class="block text-xs font-bold text-slate-800 mb-0.5">Ngày tờ trình</label>
-            <input type="text" id="input-doc-date" placeholder="Nhập ngày trên tờ trình" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <label class="block text-xs font-bold text-slate-800 mb-0.5">Ngày tờ trình *</label>
+            <input type="text" id="input-doc-date" required class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
           </div>
 
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Thời gian nhận</label>
-            <input type="text" id="input-receive-date" placeholder="Nhập thời gian nhận tờ trình" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <input type="text" id="input-receive-date" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
           </div>
 
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Thời hạn xử lý</label>
-            <input type="text" id="input-deadline" placeholder="Nhập thời hạn xử lý" onkeydown="handleDeadlineKeydown(event)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <input type="text" id="input-deadline" onkeydown="handleDeadlineKeydown(event)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
           </div>
 
           <div class="lg:col-span-4">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Đơn vị trình*</label>
-            <div class="relative"><input type="text" id="input-unit" list="unit-suggestions" placeholder="Chọn/nhập tên đơn vị..." required oninput="validateUnitInput(this.value)" class="pr-7 w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <div class="relative"><input type="text" id="input-unit" list="unit-suggestions" required oninput="validateUnitInput(this.value)" class="pr-7 w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
             <button type="button" tabindex="-1" onclick="openUnitPicker()" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-slate-600 hover:text-blue-700" title="Chọn đơn vị trình"><i class="fa-solid fa-chevron-down text-[10px]"></i></button></div>
             <datalist id="unit-suggestions"></datalist>
             <p id="unit-warning-msg" class="hidden text-[11px] text-rose-600 font-bold mt-0.5 flex items-center gap-1">
@@ -975,7 +1377,7 @@
 
           <div class="lg:col-span-10">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Trích yếu Tờ trình *</label>
-            <input type="text" id="input-content" placeholder="Nhập trích yếu tờ trình..." required class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
+            <input type="text" id="input-content" required class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
           </div>
 
           <div class="lg:col-span-2 lg:pt-4">
@@ -986,86 +1388,192 @@
         </form>
       </div>
 
-      <!-- VÙNG 4 THẺ THEO DÕI & TÌM KIẾM -->
-      <div class="space-y-2">
-        <div class="bg-[#ffffff] px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
-            <div class="lg:col-span-8 flex items-center gap-2 flex-wrap">
-              <button id="filter-all" onclick="setFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-700 text-white border border-blue-800 shadow-xs transition">
-                Tất cả (<span id="cnt-all">0</span>)
-              </button>
-              <button id="filter-processing" onclick="setFilter('processing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                Đang xử lý (<span id="cnt-processing">0</span>)
-              </button>
-              <button id="filter-followup" onclick="setFilter('followup')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                Cần theo dõi (<span id="cnt-followup">0</span>)
-              </button>
-              <button id="filter-completed" onclick="setFilter('completed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                Đã hoàn thành (<span id="cnt-completed">0</span>)
-              </button>
-              <button id="filter-overdue" onclick="setFilter('overdue')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                Quá hạn (<span id="cnt-overdue" class="text-rose-600 font-extrabold">0</span>)
-              </button>
-            </div>
-
-            <div class="lg:col-span-3 relative">
-              <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-500 text-xs"></i>
-              <input type="text" id="search-input" placeholder="Tìm số ký hiệu, đơn vị, trích yếu..." class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-
-            <div class="lg:col-span-1">
-              <button onclick="toggleAdvancedSearch()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 px-2 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap h-[32px]">
-                <i id="adv-icon" class="fa-solid fa-plus"></i> Nâng cao
-              </button>
+            <div class="mt-2 bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+              <div class="px-3.5 py-2.5 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-xs uppercase"><i class="fa-solid fa-calendar-day mr-1.5 text-amber-300"></i> Tờ trình tạo mới trong ngày</span>
+                <span id="today-docs-count" class="text-amber-200 text-xs font-semibold"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs font-medium">
+                  <thead>
+                    <tr class="bg-amber-100 text-slate-900 border-b-2 border-slate-300 font-bold">
+                      <th class="p-2 w-10 text-center">TT</th>
+                      <th class="p-2 text-center">Số ký hiệu</th>
+                      <th class="p-2 text-center">Ngày tờ trình</th>
+                      <th class="p-2 text-center">Thời gian nhận</th>
+                      <th class="p-2 text-center">Thời hạn xử lý</th>
+                      <th class="p-2">Đơn vị trình</th>
+                      <th class="p-2">Trích yếu tờ trình</th>
+                    </tr>
+                  </thead>
+                  <tbody id="today-docs-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- PANEL TÌM KIẾM CHUYÊN SÂU -->
-        <div id="advanced-search-panel" class="hidden bg-[#ffffff] p-3 rounded-xl border border-slate-300 shadow-xs space-y-2.5">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
-            <h4 class="text-xs font-extrabold text-blue-950 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-solid fa-filter text-blue-700"></i> Bộ lọc tìm kiếm nâng cao
-            </h4>
-            <div class="space-x-2">
-              <button onclick="applyAdvancedSearch()" class="text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-2.5 py-1 rounded shadow-xs transition"><i class="fa-solid fa-check"></i> Áp dụng</button>
-              <button onclick="resetAdvancedSearch()" class="text-xs text-rose-700 hover:text-rose-900 font-bold"><i class="fa-solid fa-rotate-right"></i> Đặt lại</button>
+          <div id="pane-search" class="hidden">
+            <form onsubmit="applySearch(event)" class="bg-[#ffffff] px-3.5 py-3 rounded-xl border-2 border-amber-400 shadow-xs space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between border-b border-amber-200 pb-1.5 gap-2">
+                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-blue-700"></i> Tìm kiếm tờ trình</h3>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="resetSearch()" class="text-xs text-rose-700 hover:text-rose-900 font-bold"><i class="fa-solid fa-rotate-right"></i> Đặt lại</button>
+                  <button type="submit" class="text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition"><i class="fa-solid fa-magnifying-glass mr-1"></i> Tìm kiếm</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-800 mb-0.5">Đơn vị trình</label>
+                  <select id="srch-unit" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600"><option value="">-- Tất cả đơn vị --</option></select>
+                </div>
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-800 mb-0.5">Số tờ trình</label>
+                  <input type="text" id="srch-docnum" placeholder="Nhập số ký hiệu..." class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-800 mb-0.5">Ngày tờ trình: từ ngày</label>
+                  <input type="text" id="srch-from" placeholder="dd/mm/yyyy" onblur="normalizeSchedDate(this)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-800 mb-0.5">Ngày tờ trình: đến ngày</label>
+                  <input type="text" id="srch-to" placeholder="dd/mm/yyyy" onblur="normalizeSchedDate(this)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="lg:col-span-12">
+                  <label class="block text-xs font-bold text-slate-800 mb-0.5">Nội dung trích yếu</label>
+                  <input type="text" id="srch-content" placeholder="Nhập từ khóa trong trích yếu..." class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="pane-report" class="hidden">
+            <div class="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+              <div class="px-4 py-3 bg-blue-950 text-white flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-column text-amber-300"></i></div>
+                <div>
+                  <h3 class="text-sm font-extrabold uppercase tracking-wide">Báo cáo thống kê tờ trình</h3>
+                  <p class="text-[11px] text-blue-200">Lập báo cáo theo ngày tờ trình, đơn vị trình và trạng thái xử lý</p>
+                </div>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <section class="space-y-2">
+                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] flex items-center justify-center">1</span> Phạm vi dữ liệu</h4>
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-2">
+                      <div class="text-xs font-extrabold text-slate-700 uppercase">Ngày tờ trình</div>
+                      <div class="grid grid-cols-2 gap-2">
+                        <div>
+                          <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Từ ngày</label>
+                          <input type="text" id="report-from-date" onblur="normalizeSchedDate(this)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Đến ngày</label>
+                          <input type="text" id="report-to-date" onblur="normalizeSchedDate(this)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                      </div>
+                      <p class="text-[11px] text-slate-500">Để trống nếu không giới hạn thời gian.</p>
+                    </div>
+                    <div id="report-unit-box" class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700 uppercase">Đơn vị trình</span>
+                        <span class="space-x-2 text-[11px] font-bold">
+                          <button type="button" onclick="reportSelectAll('rep-unit-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                          <button type="button" onclick="reportSelectAll('rep-unit-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                        </span>
+                      </div>
+                      <div id="report-unit-list" class="mt-1.5 max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border border-slate-200 rounded-lg bg-white"></div>
+                    </div>
+                    <div id="report-status-box" class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700 uppercase">Trạng thái</span>
+                        <span class="space-x-2 text-[11px] font-bold">
+                          <button type="button" onclick="reportSelectAll('rep-status-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                          <button type="button" onclick="reportSelectAll('rep-status-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                        </span>
+                      </div>
+                      <div id="report-status-list" class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border border-slate-200 rounded-lg bg-white"></div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="space-y-2">
+                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] flex items-center justify-center">2</span> Cột hiển thị trong báo cáo</span>
+                    <span class="space-x-2 text-[11px] font-bold normal-case">
+                      <button type="button" onclick="reportSelectAll('rep-col-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                      <button type="button" onclick="reportSelectAll('rep-col-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                    </span>
+                  </h4>
+                  <div id="report-col-picker" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5"></div>
+                  <div id="report-opinion-box" class="hidden mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-800 p-2 border-2 border-slate-200 rounded-lg bg-slate-50">
+                    <span class="font-extrabold uppercase text-slate-700">Ý kiến chỉ đạo hiển thị:</span>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rep-opinion-mode" value="mine" checked class="accent-blue-700"> Của lãnh đạo mình phụ trách</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rep-opinion-mode" value="all" class="accent-blue-700"> Của tất cả các lãnh đạo</label>
+                  </div>
+                </section>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                  <button type="button" onclick="resetReportForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 px-4 rounded-lg text-xs border border-slate-300 transition"><i class="fa-solid fa-rotate-right mr-1"></i> Đặt lại</button>
+                  <button type="button" onclick="generateReportSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg text-xs shadow transition flex items-center gap-2"><i class="fa-solid fa-magnifying-glass-chart"></i> Tạo báo cáo</button>
+                </div>
+              </div>
+            </div>
+
+            <p id="report-empty-hint" class="text-center text-xs text-slate-400 py-6">Chọn điều kiện ở trên rồi bấm "Tạo báo cáo" để xem kết quả.</p>
+
+            <div id="report-result" class="hidden space-y-3 mt-3">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white border border-slate-300 border-l-4 border-l-blue-600 p-3.5 rounded-xl shadow-xs">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase">Tổng số tờ trình</span>
+                  <h2 id="rep-total-count" class="text-2xl font-extrabold text-blue-900 mt-0.5">0</h2>
+                </div>
+                <div class="bg-white border border-slate-300 border-l-4 border-l-indigo-500 p-3.5 rounded-xl shadow-xs">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase">Số đơn vị đã trình</span>
+                  <h2 id="rep-unit-count" class="text-2xl font-extrabold text-indigo-900 mt-0.5">0</h2>
+                </div>
+                <div class="bg-white border border-slate-300 border-l-4 border-l-emerald-500 p-3.5 rounded-xl shadow-xs">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase">Đã hoàn thành</span>
+                  <h2 id="rep-done-count" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</h2>
+                </div>
+                <div class="bg-white border border-slate-300 border-l-4 border-l-amber-500 p-3.5 rounded-xl shadow-xs">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase">Chưa hoàn thành</span>
+                  <h2 id="rep-open-count" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</h2>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-300 overflow-hidden shadow-xs">
+                <div class="px-3.5 py-2.5 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-xs uppercase"><i class="fa-solid fa-table-list mr-1.5 text-amber-300"></i> Bảng chi tiết tờ trình</span>
+                  <span id="rep-period-label" class="text-amber-200 text-xs font-semibold">Ngày tờ trình: tất cả</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs font-medium">
+                    <thead id="report-thead"></thead>
+                    <tbody id="report-table-body" class="divide-y divide-slate-200"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-800 mb-1">Lọc theo tháng nhận</label>
-              <select id="adv-filter-month" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-                <option value="">-- Tất cả các tháng --</option>
-                <option value="01">Tháng 1</option><option value="02">Tháng 2</option><option value="03">Tháng 3</option><option value="04">Tháng 4</option><option value="05">Tháng 5</option><option value="06">Tháng 6</option>
-                <option value="07">Tháng 7</option><option value="08">Tháng 8</option><option value="09">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-800 mb-1">Lọc theo Đơn vị trình</label>
-              <select id="adv-filter-unit" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-                <option value="">-- Tất cả đơn vị --</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-800 mb-1">Lọc theo từ khóa trích yếu Tờ trình</label>
-              <input type="text" id="adv-filter-content" placeholder="Nhập từ khóa..." class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-          </div>
-        </div>
 
-        <!-- BẢNG DỮ LIỆU CHÍNH -->
+          <div id="pane-table" class="space-y-2">
+            <div class="flex items-center justify-between bg-[#ffffff] px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs">
+              <h3 class="text-sm font-extrabold text-blue-950 flex items-center gap-2"><i id="doc-pane-icon" class="fa-solid fa-hourglass-half text-blue-700"></i><span id="doc-pane-title">Tờ trình đang xử lý</span></h3>
+              <span id="doc-pane-count" class="text-xs font-bold text-slate-500"></span>
+            </div>
+            <!-- BẢNG DỮ LIỆU CHÍNH -->
         <div class="bg-[#ffffff] rounded-xl border border-slate-400 shadow-sm overflow-hidden">
           <div id="main-table-scroll" class="overflow-auto">
             <table id="main-doc-table" class="text-left border-collapse">
               <thead>
                 <tr class="bg-slate-800 text-white text-xs font-semibold">
                   <th class="p-2 w-10 text-center col-tt c-tt">TT</th>
-                  <th id="th-createdBy" class="p-2 w-24 text-center hidden col-creator c-creator">Thư ký<br><span class="text-white font-semibold">chủ trì</span></th>
+                  <th id="th-createdBy" class="p-2 w-24 text-center hidden col-creator c-creator">Thư ký chủ trì</th>
                   <th class="p-2 w-28 text-center col-unit-th c-unit">Đơn vị</th>
                   <th id="th-edit-docNumber" class="p-2 w-28 text-center col-docnum-th c-docnum hidden">Số ký hiệu</th>
                   <th id="th-edit-docDate" class="p-2 w-28 text-center col-docdate-th c-docdate hidden">Ngày tờ trình</th>
-                  <th class="p-2 text-center col-content-th c-content">Trích yếu<br><span class="text-white font-semibold">Tờ trình</span></th>
+                  <th class="p-2 text-center col-content-th c-content">Trích yếu Tờ trình</th>
 
                   <th class="p-2 text-center col-progress c-progress">Tiến độ</th>
                   <th id="th-col-recipient" class="p-2 text-center col-recipient-th c-recipient hidden">Người nhận</th>
@@ -1081,105 +1589,8 @@
             </table>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: THỐNG KÊ, BÁO CÁO -->
-    <section id="view-report" class="hidden space-y-4">
-      <div class="bg-[#ffffff] p-4 rounded-xl border-2 border-amber-300 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between border-b border-amber-200 pb-2.5 gap-2">
-          <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-            <i class="fa-solid fa-file-invoice text-emerald-600"></i> Báo Cáo Thống Kê Tờ Trình
-          </h3>
-          <button onclick="exportDocxReport()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow transition flex items-center gap-2">
-            <i class="fa-solid fa-file-word text-amber-300 text-sm"></i> Xuất Báo Cáo Ra File DOCX
-          </button>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-xl border-2 border-slate-300 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Từ ngày </label>
-              <input type="text" id="report-from-date" placeholder="Nhập ngày tháng năm" class="w-full px-3 py-1.5 bg-slate-50 border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Đến ngày </label>
-              <input type="text" id="report-to-date" placeholder="Nhập ngày tháng năm" class="w-full px-3 py-1.5 bg-slate-50 border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
           </div>
 
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-800 uppercase">Cột hiển thị trong báo cáo</span>
-              <span class="space-x-2 text-[11px] font-bold">
-                <button type="button" onclick="reportSelectAll('rep-col-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                <button type="button" onclick="reportSelectAll('rep-col-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-              </span>
-            </div>
-            <div id="report-col-picker" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 mt-1.5"></div>
-            <div id="report-opinion-box" class="hidden mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-800 p-2 border-2 border-slate-200 rounded-lg bg-slate-50">
-              <span class="font-extrabold uppercase text-slate-700">Ý kiến chỉ đạo hiển thị:</span>
-              <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rep-opinion-mode" value="mine" checked class="accent-blue-700"> Của lãnh đạo mình phụ trách</label>
-              <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rep-opinion-mode" value="all" class="accent-blue-700"> Của tất cả các lãnh đạo</label>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div id="report-unit-box" class="hidden">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-800 uppercase">Đơn vị trình</span>
-                <span class="space-x-2 text-[11px] font-bold">
-                  <button type="button" onclick="reportSelectAll('rep-unit-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                  <button type="button" onclick="reportSelectAll('rep-unit-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-                </span>
-              </div>
-              <div id="report-unit-list" class="mt-1.5 max-h-44 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border-2 border-slate-200 rounded-lg bg-slate-50"></div>
-            </div>
-            <div id="report-status-box" class="hidden">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-800 uppercase">Trạng thái</span>
-                <span class="space-x-2 text-[11px] font-bold">
-                  <button type="button" onclick="reportSelectAll('rep-status-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                  <button type="button" onclick="reportSelectAll('rep-status-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-                </span>
-              </div>
-              <div id="report-status-list" class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border-2 border-slate-200 rounded-lg bg-slate-50"></div>
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button onclick="generateReportSummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg text-xs shadow transition flex items-center gap-2">
-              <i class="fa-solid fa-magnifying-glass-chart"></i> Tạo Báo Cáo
-            </button>
-          </div>
-        </div>
-
-        <p id="report-empty-hint" class="text-center text-xs text-slate-400 py-6">Chọn thời gian, cột hiển thị và dữ liệu cần lọc, sau đó bấm "Tạo Báo Cáo" để xem bảng dữ liệu.</p>
-
-        <div id="report-result" class="hidden space-y-3 pt-1">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="bg-blue-50 border-2 border-blue-200 p-3.5 rounded-xl">
-              <span class="text-xs font-bold text-blue-800 uppercase">Tổng số lượng tờ trình trong kỳ:</span>
-              <h2 id="rep-total-count" class="text-2xl font-extrabold text-blue-900 mt-1">0</h2>
-            </div>
-            <div class="bg-emerald-50 border-2 border-emerald-200 p-3.5 rounded-xl">
-              <span class="text-xs font-bold text-emerald-800 uppercase">Tổng số đơn vị đã trình:</span>
-              <h2 id="rep-unit-count" class="text-2xl font-extrabold text-emerald-900 mt-1">0</h2>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-xl border-2 border-slate-300 overflow-hidden shadow-xs">
-            <div class="p-2.5 bg-slate-800 text-white font-bold text-xs uppercase flex items-center justify-between">
-              <span>Bảng Biểu Chi Tiết Tờ Trình</span>
-              <span id="rep-period-label" class="text-amber-200 font-normal">Toàn bộ thời gian</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs font-medium">
-                <thead id="report-thead"></thead>
-                <tbody id="report-table-body" class="divide-y divide-slate-200"></tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1216,7 +1627,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail, deleteUser } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, writeBatch, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, writeBatch, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
        apiKey: "AIzaSyCC00evmSvkT0xgeRkTMP_2mXcH1zXP9eg",
@@ -1256,10 +1667,11 @@
     let scheduleHiddenUnits = [];
     let editingUnitDraft = null;
     let reportData = [];
-    let editingId = null;
-    let currentFilter = 'all';
+    let editModalId = null;
+    let currentFilter = 'processing';
     let unitChart = null;
     let monthChart = null;
+    let overdueUnitChart = null;
 
     let reportSortField = null;
     let reportSortOrder = 'asc';
@@ -1286,28 +1698,14 @@
     let tableSettings = JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS));
     let allTableSettings = { desktop: JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS)), mobile: JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS)) };
 
-    const FIELD_HINTS = {
-      time: 'Nhập 4 số giờ-phút (VD: 0830 = 08:30 hôm nay) hoặc đủ ngày giờ dd/mm/yyyy HH:mm (VD: 05/12/2026 08:30). Enter = thời điểm hiện tại. Phải nhập lần lượt Nhận → Trình → Duyệt → Trả, mốc sau không nhỏ hơn mốc trước.',
-      receive: 'Định dạng hiển thị là dd/mm/yyyy hh:mm. Nhấn Enter để lấy thời điểm hiện tại hoặc nhập 4 số giờ phút dạng ddmm để hiện giờ phút của ngày hiện tại (VD: 0830 = 08:30 hôm nay) hoặc nhập đủ 12 số ngày giờ dạng ddmmyyyyhhmm để hiện đúng định dạng hiển thị (VD: 051220260830 = 05/12/2026 08:30)',
-      notes: 'Nhập ý kiến chỉ đạo hoặc nhấn Enter để lưu tự động là Đồng ý. Chú ý: Alt+Enter để xuống dòng',
-      docNumber: 'Nhập ký hiệu văn bản, VD: 123/TTr-VP (trường thông tin không bắt buộc, có thể để trống)',
-      docDate: 'Định dạng hiển thị là dd/mm/yyyy. Nhập đủ 8 số ngày giờ dạng ddmmyyyy để hiện đúng định dạng (VD: 05122026 = 05/12/2026). Nếu có số ký hiệu mà để trống, hệ thống lấy ngày hôm nay',
-      unit: 'Bấm mũi tên hoặc gõ để chọn đơn vị trong danh mục; tên phải trùng với danh mục do Admin quản lý.',
-      content: 'Nhập nội dung trích yếu của tờ trình (bắt buộc)',
-      recipient: 'Ghi người nhận tờ trình khi trả về đơn vị',
-      deadline: 'Định dạng hiển thị là dd/mm/yyyy hh:mm. Không nhập, để trống được hiểu là không có thời hạn xử lý; nhấn Enter được hiểu là hạn trong ngày hôm hiện tại (mặc định là 23:59 ngày hiện tại); Nhập 4 số giờ-phút được hiểu là thời gian xử lý cụ thể trong ngày hiện tại (VD: 1700 = 17:00 hôm nay); Nhập đủ 12 số ngày giờ dạng ddmmyyyyhhmm để hiện đúng định dạng hiển thị'
-    };
 
     const statusRetentionMap = {};
-    const STATUS_HOLD_MS = 3 * 60 * 1000;
     const sortKeyCache = new Map();
-    let resortTimer = null;
 
+    // Thứ tự sắp xếp chỉ được tính lại khi chọn mục trong menu trái (selectDocPane) hoặc khi đăng nhập; không tự sắp xếp lại theo thời gian
     function refreshSortOrder() {
       sortKeyCache.clear();
       Object.keys(statusRetentionMap).forEach(k => delete statusRetentionMap[k]);
-      clearTimeout(resortTimer);
-      resortTimer = null;
     }
 
     function getWorkflowSortKey(item, isOtherScope) {
@@ -1320,9 +1718,6 @@
       };
       const cached = sortKeyCache.get(cacheId);
       if (!cached || (live.isNew && !cached.isNew)) { sortKeyCache.set(cacheId, live); return live; }
-      if ((cached.rank !== live.rank || cached.isNew !== live.isNew) && !resortTimer) {
-        resortTimer = setTimeout(() => { refreshSortOrder(); renderTable(); }, STATUS_HOLD_MS);
-      }
       return cached;
     }
 
@@ -1582,9 +1977,7 @@
     function renderLoginSecretaries() {
       const grid = document.getElementById('login-secretaries-grid');
       const secs = getSecretariesList();
-      const guests = Object.values(usersMap).filter(u => u.role === 'guest')
-        .sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-      document.getElementById('login-sec-count').innerText = secs.length;
+      document.getElementById('login-sec-count').innerText = secs.length + (usersMap['Lãnh đạo'] ? 1 : 0);
 
       if (usersMap['Lãnh đạo']?.avatarUrl) {
         document.getElementById('login-avatar-Lãnh đạo').src = usersMap['Lãnh đạo'].avatarUrl;
@@ -1611,14 +2004,11 @@
                 <i class="fa-solid fa-user-tie text-[10px] text-amber-600 mr-0.5"></i> ${escapeHtml(sec.leaderName || 'Chưa gán LĐ')}
               </p>`)).join('')
         : `<div class="col-span-full py-6 text-center text-xs text-slate-400">Chưa có tài khoản thư ký nào.</div>`;
-      if (guests.length) {
-        html += `<div class="col-span-full pt-2 text-xs font-bold uppercase tracking-wider text-slate-600">Tài khoản khách (${guests.length})</div>`
-          + guests.map(g => tile(g, '<p class="text-[11px] text-slate-500 truncate"><i class="fa-solid fa-eye text-[10px] text-sky-600 mr-0.5"></i> Chỉ xem</p>')).join('');
-      }
       grid.innerHTML = html;
     }
 
-    function updateHeaderUserUI() {
+ 
+ function updateHeaderUserUI() {
       if (!currentUserId || !usersMap[currentUserId]) return;
       const u = usersMap[currentUserId];
       const isSecretary = u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && !isViewerOnly());
@@ -1691,13 +2081,38 @@
       saveAndRefreshUI();
     };
 
+// ----- MÀN HÌNH ĐĂNG NHẬP: ảnh nền & danh sách tài khoản thu gọn -----
+    // Đặt ảnh nền cùng thư mục với index.html (thử lần lượt các tên tệp dưới đây); không có ảnh thì giữ nền trắng
+    const LOGIN_BG_CANDIDATES = ['background.jpg', 'background.jpeg', 'background.png', 'background.webp'];
+    (function loadLoginBackground() {
+      const modal = document.getElementById('login-modal');
+      const tryNext = (i) => {
+        if (i >= LOGIN_BG_CANDIDATES.length) return;
+        const img = new Image();
+        img.onload = () => { modal.style.backgroundImage = `url("${LOGIN_BG_CANDIDATES[i]}")`; };
+        img.onerror = () => tryNext(i + 1);
+        img.src = LOGIN_BG_CANDIDATES[i];
+      };
+      tryNext(0);
+    })();
+
+     function setLoginAccountsOpen(open) {
+      document.getElementById('login-accounts-panel').classList.toggle('hidden', !open);
+      document.getElementById('login-accounts-chevron').style.transform = open ? 'rotate(180deg)' : '';
+    }
+    window.toggleLoginAccounts = function() {
+      setLoginAccountsOpen(document.getElementById('login-accounts-panel').classList.contains('hidden'));
+    };
+
     window.checkAuth = function() {
       const loginModal = document.getElementById('login-modal');
       if (!currentUserId) {
         loginModal.classList.remove('hidden');
+        setLoginAccountsOpen(false);
         stopAuditListener();
         stopDataListeners();
         stopScheduleListener();
+        stopDashScheduleListener();
         reportData = [];
         notificationsData = [];
         renderMarquee();
@@ -1707,6 +2122,7 @@
         document.getElementById('main-doc-table')?.classList.remove('leader-view');
       } else {
         loginModal.classList.add('hidden');
+        refreshSortOrder();
         resetKnownNewIds();
         loadMyTableSettings();
         evaluateNotifications();
@@ -1718,7 +2134,8 @@
         if (isGuestUser()) selectedLeaderFilter = '';
 
         startDataListeners();
-        document.getElementById('input-form-container').classList.toggle('hidden', isLanhDao);
+        startDashScheduleListener();
+        applyDocMenuRole(isLanhDao);
         document.getElementById('th-action').classList.toggle('hidden', isLanhDao);
         document.getElementById('th-createdBy').classList.toggle('hidden', !isAdmin);
         document.getElementById('main-doc-table')?.classList.toggle('leader-view', isLanhDao);
@@ -1731,6 +2148,22 @@
 
         saveAndRefreshUI();
       }
+    };
+    function setPasswordVisibility(inputId, iconId, show) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+      input.type = show ? 'text' : 'password';
+      icon.classList.toggle('fa-eye', !show);
+      icon.classList.toggle('fa-eye-slash', show);
+      const label = show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+      icon.parentElement.title = label;
+      icon.parentElement.setAttribute('aria-label', label);
+    }
+
+    window.togglePasswordVisibility = function(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      if (input) setPasswordVisibility(inputId, iconId, input.type === 'password');
     };
 
     window.openPasswordModal = function(accountId) {
@@ -1745,6 +2178,7 @@
       document.getElementById('pwd-modal-title').innerText = acc.displayName;
       document.getElementById('pwd-modal-subtitle').innerText = acc.leaderName ? `Thư ký: ${acc.leaderName}` : 'Nhập mật khẩu để truy cập';
       document.getElementById('login-password-input').value = '';
+      setPasswordVisibility('login-password-input', 'login-password-input-icon', false);
       document.getElementById('login-error-msg').classList.add('hidden');
       document.getElementById('login-info-msg').classList.add('hidden');
       document.getElementById('password-modal').classList.remove('hidden');
@@ -1835,6 +2269,62 @@
       }
     };
 
+    window.handleEmailLogin = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email-login-input').value.trim().toLowerCase();
+      const pwd = document.getElementById('email-login-password').value;
+      const errEl = document.getElementById('email-login-error');
+      const infoEl = document.getElementById('email-login-info');
+      errEl.classList.add('hidden');
+      infoEl.classList.add('hidden');
+      const showErr = (msg) => { errEl.innerText = msg; errEl.classList.remove('hidden'); };
+      if (!isValidEmail(email)) return showErr('Email không hợp lệ!');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const cred = await signInWithAnyPassword(email, pwd);
+        const mapSnap = await getDoc(doc(db, "authMap", cred.user.uid));
+        if (!mapSnap.exists() || mapSnap.data().locked) {
+          await signOut(auth);
+          return showErr('Tài khoản chưa được cấp quyền truy cập hoặc đã bị khóa. Vui lòng liên hệ Admin.');
+        }
+        const name = usersMap[mapSnap.data().accountId]?.displayName || '';
+        document.getElementById('email-login-input').value = '';
+        document.getElementById('email-login-password').value = '';
+        setPasswordVisibility('email-login-password', 'email-login-password-icon', false);
+        showToast(`Xin chào${name ? ', ' + name : ''}!`, 'success');
+      } catch (err) {
+        const code = err.code || '';
+        if (code === 'auth/too-many-requests') showErr('Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút hoặc liên hệ Admin.');
+        else if (code === 'auth/network-request-failed') showErr('Lỗi kết nối mạng. Vui lòng thử lại!');
+        else if (code.startsWith('auth/')) showErr('Email hoặc mật khẩu không chính xác!');
+        else showErr('Không thể đăng nhập: ' + err.message);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+
+    window.forgotPasswordByEmail = async function() {
+      const email = document.getElementById('email-login-input').value.trim().toLowerCase();
+      const errEl = document.getElementById('email-login-error');
+      const infoEl = document.getElementById('email-login-info');
+      errEl.classList.add('hidden');
+      infoEl.classList.add('hidden');
+      if (!isValidEmail(email) || !Object.values(usersMap).some(u => (u.authEmail || '').toLowerCase() === email)) {
+        errEl.innerText = 'Vui lòng nhập đúng email đã đăng ký vào ô Email trước khi bấm Quên mật khẩu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        infoEl.innerText = 'Đã gửi đường link đặt lại mật khẩu tới email này. Hãy kiểm tra hộp thư (cả mục Spam).';
+        infoEl.classList.remove('hidden');
+      } catch (err) {
+        errEl.innerText = err.code === 'auth/too-many-requests' ? 'Đã yêu cầu quá nhiều lần. Vui lòng thử lại sau ít phút.' : 'Không gửi được email: ' + describeAuthError(err);
+        errEl.classList.remove('hidden');
+      }
+    };
+
     window.logout = async () => {
       resetNoticeState();
       await signOut(auth);
@@ -1868,7 +2358,7 @@
     window.switchAdminSubTab = function(tab) {
       editingAdminSecId = null;
       editingAdminUnitIdx = null;
-      const activeColors = { accounts: 'text-purple-700', units: 'text-blue-700', lock: 'text-rose-700', notify: 'text-amber-700', audit: 'text-slate-900' };
+      const activeColors = { accounts: 'text-purple-700', units: 'text-blue-700', lock: 'text-rose-700', notify: 'text-amber-700', audit: 'text-slate-900', export: 'text-emerald-700' };
       Object.entries(activeColors).forEach(([key, color]) => {
         document.getElementById(`admin-subtab-${key}`).className = `px-3 py-1 rounded-md text-xs font-bold transition ${key === tab ? `bg-white ${color} shadow-xs` : 'text-slate-600 hover:text-slate-900'}`;
         document.getElementById(`admin-panel-${key}`).classList.toggle('hidden', key !== tab);
@@ -1877,6 +2367,7 @@
       else if (tab === 'units') renderAdminUnitsTable();
       else if (tab === 'lock') renderDataLockPanel();
       else if (tab === 'audit') renderAuditLog();
+      else if (tab === 'export') return;
       else { renderNoticeRecipients(); renderNoticeHistory(); }
     };
 
@@ -1965,7 +2456,7 @@
                 <div>
                   <label class="block text-[10px] font-bold text-slate-400 uppercase">Lãnh đạo phụ trách</label>
                   ${isEditingThis
-                    ? `<input type="text" id="admin-sec-leader-${escapeHtml(sec.id)}" value="${escapeHtml(sec.leaderName || '')}" placeholder="VD: GĐ Phạm Đức Thắng" class="w-full px-2.5 py-1 bg-white border-2 border-purple-500 rounded-lg text-xs font-semibold text-blue-900 focus:ring-2 focus:ring-purple-600 focus:outline-none">`
+                    ? `<input type="text" id="admin-sec-leader-${escapeHtml(sec.id)}" value="${escapeHtml(sec.leaderName || '')}" class="w-full px-2.5 py-1 bg-white border-2 border-purple-500 rounded-lg text-xs font-semibold text-blue-900 focus:ring-2 focus:ring-purple-600 focus:outline-none">`
                     : `<div class="px-2.5 py-1 bg-amber-50/50 border border-slate-200 rounded-lg text-xs font-semibold text-blue-900 truncate">${escapeHtml(sec.leaderName || 'Chưa gán LĐ')}</div>`
                   }
                 </div>
@@ -2610,6 +3101,7 @@
       TABLE_COLS.forEach(([k]) => { draftWidths[k] = tableSettings.columns[k].width || 0; });
       closeTableSettingsModal();
       switchMainTab('data');
+      if (!PANE_META[docPane]) selectDocPane('processing');
       document.body.classList.add('resize-mode');
       document.getElementById('resize-toolbar').classList.remove('hidden');
       renderTable();
@@ -2859,6 +3351,26 @@
       return over > 0 ? { deadlineTs: dl, overMs: over, completed } : null;
     }
 
+    // Cảnh báo đến hạn (tờ trình chưa hoàn thành, chưa quá hạn):
+    // - hạn xử lý trước/đúng 17h00 trong ngày: cảnh báo khi còn dưới 3 giờ tới hạn xử lý;
+    // - hạn xử lý sau 17h00 trong ngày: cảnh báo khi còn dưới 3 giờ tới 17h00 của ngày đó.
+    const DUE_WARN_MS = 3 * HOUR_MS;
+    function getDueSoonInfo(p) {
+      if (!p || (p.returnDate && String(p.returnDate).trim() !== '')) return null;
+      const dl = getDeadlineTs(p);
+      const now = Date.now();
+      if (!dl || dl <= now) return null;
+      const d = new Date(dl);
+      const cutoff = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17, 0).getTime();
+      const anchor = dl <= cutoff ? dl : cutoff;
+      return (anchor - now) < DUE_WARN_MS ? { deadlineTs: dl, anchorTs: anchor } : null;
+    }
+
+    function getDueSoonForItem(item) {
+      const isSec = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
+      return getDueSoonInfo(getItemPerspective(item, isSec ? currentUserId : item.createdBy));
+    }
+
     function getOverdueForItem(item) {
       const isSec = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
       return getOverdueInfo(getItemPerspective(item, isSec ? currentUserId : item.createdBy));
@@ -2868,7 +3380,7 @@
       if (!currentUserId) return;
       const sig = getAccessibleData().map(i => {
         const o = getOverdueForItem(i);
-        return o ? `${i.id}:${Math.floor(o.overMs / HOUR_MS)}` : '';
+        return o ? `${i.id}:${Math.floor(o.overMs / HOUR_MS)}` : (getDueSoonForItem(i) ? `${i.id}:d` : '');
       }).filter(Boolean).join(',');
       if (sig !== lastOverdueSig) { lastOverdueSig = sig; saveAndRefreshUI(); }
     }
@@ -2882,7 +3394,7 @@
     };
     const AUDIT_ACTIONS = {
       create: 'Thêm mới', update: 'Chỉnh sửa', delete: 'Xóa', transfer: 'Chuyển', revoke: 'Thu hồi', link: 'Liên kết',
-      unlink: 'Hủy liên kết', lock: 'Khóa dữ liệu', unlock: 'Gỡ khóa', unit: 'Cập nhật đơn vị', sla: 'Hạn xử lý'
+      unlink: 'Hủy liên kết', lock: 'Khóa dữ liệu', unlock: 'Gỡ khóa', unit: 'Cập nhật đơn vị', sla: 'Hạn xử lý', export: 'Xuất dữ liệu'
     };
     let auditLogs = [];
     let auditUnsub = null;
@@ -3114,6 +3626,7 @@
       const marquee = document.getElementById('notice-mode').value === 'marquee';
       document.getElementById('notice-duration-wrap').classList.toggle('hidden', !marquee);
       document.getElementById('notice-title-input').classList.toggle('hidden', marquee);
+      document.querySelector('label[for="notice-title-input"]').classList.toggle('hidden', marquee);
     };
 
     window.sendAdminNotice = async function() {
@@ -3195,7 +3708,7 @@
     function applyDataLockSideEffects() {
       const find = (id) => reportData.find(d => d.id === id);
       const locked = (id) => !!id && !!find(id) && isItemLocked(find(id));
-      if (locked(editingId)) editingId = null;
+      if (locked(editModalId)) closeEditModal();
       if (locked(activeTransferDocId)) closeTransferModal();
       renderDataLockPanel();
       if (currentUserId) saveAndRefreshUI();
@@ -3429,7 +3942,10 @@
 
       const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])].filter(u => !isGuestUser() || currentAllowedUnits.includes(u));
       const unitOpts = `<option value="">-- Tất cả đơn vị --</option>` + allUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-      document.getElementById('adv-filter-unit').innerHTML = unitOpts;
+      const srchUnit = document.getElementById('srch-unit');
+      const prevUnit = srchUnit.value;
+      srchUnit.innerHTML = unitOpts;
+      srchUnit.value = prevUnit;
       renderReportUnitList();
     }
 
@@ -3445,6 +3961,16 @@
       const rawRec = document.getElementById('input-receive-date').value.trim();
       const shouldOpenLinkModal = document.getElementById('input-link-checkbox').checked;
 
+      if (!rawDocDate) {
+        document.getElementById('input-doc-date').focus();
+        return showToast('Ngày tờ trình là thông tin bắt buộc, vui lòng nhập!', 'warning');
+      }
+      const docDateIso = parseScheduleDate(rawDocDate);
+      if (!docDateIso) {
+        document.getElementById('input-doc-date').focus();
+        return showToast('Ngày tờ trình không hợp lệ. Nhập theo dạng dd/mm/yyyy (VD: 05/12/2026).', 'warning');
+      }
+
       if (masterUnits.length > 0 && !masterUnits.some(u => u.toLowerCase() === unitVal.toLowerCase())) {
         validateUnitInput(unitVal);
         return showToast("Cảnh báo: Tên đơn vị trình không khớp với danh mục của Admin! Vui lòng chọn đúng đơn vị trong danh sách.", "error");
@@ -3459,7 +3985,7 @@
           createdBy: currentUserId || 'Thư ký 1',
           participants: [currentUserId || 'Thư ký 1'],
           docNumber: docNumberVal,
-          docDate: resolveDocDateInput(rawDocDate, docNumberVal),
+          docDate: isoToDMY(docDateIso),
           receiveDate: newReceiveStr,
           deadline: resolveDeadlineInput(document.getElementById('input-deadline').value.trim()),
           unit: normalizedUnit,
@@ -3517,7 +4043,7 @@
       logAudit('update', item, diffFields({ [field]: oldAuditVal }, { [field]: formattedVal }, [field]), { detail: isOwner ? '' : 'Thư ký phối hợp' });
 
       try {
-        statusRetentionMap[id] = Date.now() + STATUS_HOLD_MS;
+        statusRetentionMap[id] = true;
         const docRef = doc(db, "toTrinhs", String(id));
 
         if (isOwner) {
@@ -3576,13 +4102,78 @@
       }
     };
 
-    window.toggleEdit = (id) => {
-      if (isViewerOnly()) return;
-      const lockItem = reportData.find(d => d.id === id);
-      if (lockItem && guardLockedItem(lockItem)) return;
-      editingId = (editingId === id) ? null : id;
-      renderTable();
+    window.toggleEdit = (id) => openEditModal(id);
+
+    // ----- POPUP SỬA THÔNG TIN TỜ TRÌNH -----
+    window.handleModalDateKeydown = function(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!e.target.value.trim()) e.target.value = getCurrentDateTime();
     };
+
+    function openEditModal(id) {
+      if (isViewerOnly()) return;
+      const item = reportData.find(d => d.id === id);
+      if (!item || guardLockedItem(item)) return;
+      const isOwner = item.createdBy === currentUserId || currentUserId === 'Admin';
+      const src = isOwner ? item : item.transfers?.[currentUserId];
+      if (!src) return;
+      editModalId = id;
+      const eid = escapeHtml(id);
+      const v = (x) => escapeHtml(x || '');
+      const inp = 'w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600';
+      const fld = (label, html, cls = '') => `<div class="${cls}"><label class="block text-xs font-bold text-slate-800 mb-0.5">${label}</label>${html}</div>`;
+      const timeFld = (suffix, label, val) => fld(label, `<input type="text" id="edit-${suffix}-${eid}" value="${v(val)}" onkeydown="handleModalDateKeydown(event)" class="${inp} text-center">`);
+      const hasRet = !!(src.returnDate && String(src.returnDate).trim());
+      const retInput = (extra = '') => fld('Thời gian trả', `<input type="text" id="edit-ret-${eid}" value="${v(src.returnDate)}" onkeydown="handleModalDateKeydown(event)" oninput="const f = document.getElementById('edit-follow-${eid}'); f.disabled = !this.value.trim(); if (f.disabled) f.checked = false;" class="${inp} text-center">`);
+      const section = (title, inner) => `<div class="space-y-2"><h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wide border-b border-slate-200 pb-1">${title}</h4>${inner}</div>`;
+      const notesBlock = section('Ý kiến chỉ đạo', `
+        <textarea id="edit-notes-${eid}" onkeydown="handleOpinionKeydown(event, '${eid}', true)" rows="3" class="${inp}">${v(src.notes)}</textarea>
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer"><input type="checkbox" id="edit-follow-${eid}" ${src.needFollowup ? 'checked' : ''} ${hasRet ? '' : 'disabled'} class="w-4 h-4 accent-purple-700"> ${isOwner ? 'Đánh dấu cần theo dõi' : 'Theo dõi cá nhân'} <span class="font-medium text-slate-500">(chỉ chọn được khi đã có thời gian trả)</span></label>`);
+
+      let html;
+      if (isOwner) {
+        html = section('Thông tin tờ trình', `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${fld('Đơn vị trình *', `<input type="text" id="edit-unit-${eid}" list="unit-suggestions" value="${v(item.unit)}" class="${inp}">`)}
+            ${fld('Số ký hiệu', `<input type="text" id="edit-docnum-${eid}" value="${v(item.docNumber)}" class="${inp}">`)}
+            ${fld('Ngày tờ trình *', `<input type="text" id="edit-docdate-${eid}" value="${v(item.docDate)}" class="${inp}">`)}
+            ${fld('Thời hạn xử lý', `<input type="text" id="edit-deadline-${eid}" value="${v(item.deadline)}" onkeydown="handleDeadlineKeydown(event)" class="${inp}">`)}
+            ${fld('Trích yếu tờ trình *', `<textarea id="edit-content-${eid}" rows="3" class="${inp}">${v(item.content)}</textarea>`, 'sm:col-span-2')}
+            ${fld('Người nhận', `<input type="text" id="edit-recipient-${eid}" value="${v(item.recipient)}" class="${inp}">`, 'sm:col-span-2')}
+          </div>`)
+          + section('Tiến độ xử lý', `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            ${timeFld('rec', 'Thời gian nhận', item.receiveDate)}${timeFld('sub', 'Thời gian trình', item.submitDate)}${timeFld('app', 'Thời gian duyệt', item.approveDate)}${retInput()}
+          </div>`)
+          + notesBlock;
+        document.getElementById('edit-doc-subtitle').innerText = 'Chỉnh sửa toàn bộ thông tin của tờ trình do bạn chủ trì.';
+      } else {
+        html = section('Thông tin tờ trình', `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            <div><span class="block text-[11px] font-bold text-slate-500 uppercase">Đơn vị trình</span><span class="font-bold text-slate-900">${escapeHtml(item.unit || '--')}</span></div>
+            <div><span class="block text-[11px] font-bold text-slate-500 uppercase">Số ký hiệu</span><span class="font-bold text-slate-900">${escapeHtml(item.docNumber || '--')}</span></div>
+            <div><span class="block text-[11px] font-bold text-slate-500 uppercase">Ngày tờ trình</span><span class="font-bold text-slate-900">${escapeHtml(item.docDate || '--')}</span></div>
+            <div class="sm:col-span-3"><span class="block text-[11px] font-bold text-slate-500 uppercase">Trích yếu</span><span class="font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(item.content || '--')}</span></div>
+          </div>`)
+          + section('Tiến độ xử lý', `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            ${fld('Thời gian nhận', `<div class="px-2.5 py-1.5 bg-slate-100 border-2 border-slate-200 rounded-lg text-xs font-semibold text-center text-slate-700">${escapeHtml(src.receiveDate || src.transferredAt || '--')}</div>`)}${timeFld('sub', 'Thời gian trình', src.submitDate)}${timeFld('app', 'Thời gian duyệt', src.approveDate)}${retInput()}
+          </div>`)
+          + notesBlock;
+        document.getElementById('edit-doc-subtitle').innerText = 'Bạn là thư ký phối hợp: chỉ cập nhật tiến độ và ý kiến chỉ đạo của lãnh đạo bạn phụ trách.';
+      }
+      document.getElementById('edit-doc-body').innerHTML = html;
+      document.getElementById('edit-doc-modal').classList.remove('hidden');
+    }
+
+    window.closeEditModal = function() {
+      editModalId = null;
+      document.getElementById('edit-doc-modal').classList.add('hidden');
+      document.getElementById('edit-doc-body').innerHTML = '';
+      hideFieldHint();
+      if (dtp.el) closeDateTimePicker();
+    };
+
+    window.saveEditModal = function() { if (editModalId) window.saveRowEdit(editModalId); };
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editModalId) closeEditModal(); });
 
     window.saveRowEdit = async function(id) {
       if (isViewerOnly()) return;
@@ -3590,7 +4181,7 @@
       if (!item) return;
 
       const isOwner = item.createdBy === currentUserId || currentUserId === 'Admin';
-      statusRetentionMap[id] = Date.now() + STATUS_HOLD_MS;
+      statusRetentionMap[id] = true;
 
       try {
         const docRef = doc(db, "toTrinhs", String(id));
@@ -3626,11 +4217,18 @@
           }
           const docNumVal = document.getElementById(`edit-docnum-${id}`)?.value.trim() ?? (item.docNumber || '');
           const rawDocDateVal = document.getElementById(`edit-docdate-${id}`)?.value.trim() ?? (item.docDate || '');
+          const docDateEl = document.getElementById(`edit-docdate-${id}`);
+          const docDateIso = parseScheduleDate(rawDocDateVal);
+          if (!docDateIso) {
+            const msg = rawDocDateVal ? 'Ngày tờ trình không hợp lệ (dd/mm/yyyy).' : 'Ngày tờ trình là thông tin bắt buộc.';
+            if (docDateEl) markCellWarning(docDateEl, msg);
+            return showToast(msg, 'warning');
+          }
 
           const updatedData = {
             unit: unitVal,
             docNumber: docNumVal,
-            docDate: resolveDocDateInput(rawDocDateVal, docNumVal),
+            docDate: isoToDMY(docDateIso),
             content: document.getElementById(`edit-content-${id}`).value.trim(),
             recipient: (() => { const el = document.getElementById(`edit-recipient-${id}`); return el ? el.value.trim() : (item.recipient || ''); })(),
             deadline: (() => { const v = document.getElementById(`edit-deadline-${id}`)?.value.trim(); return v ? resolveDeadlineInput(v) : ''; })(),
@@ -3642,8 +4240,6 @@
             notes: document.getElementById(`edit-notes-${id}`).value.trim(),
             needFollowup: document.getElementById(`edit-follow-${id}`)?.checked || false
           };
-          editingId = null;
-          renderTable();
           logAudit('update', item, diffFields(item, updatedData, ['unit', 'docNumber', 'docDate', 'content', 'recipient', 'deadline', 'receiveDate', 'submitDate', 'approveDate', 'returnDate', 'notes', 'needFollowup']));
           await updateDoc(docRef, updatedData);
         } else if (item.transfers && item.transfers[currentUserId]) {
@@ -3665,10 +4261,9 @@
           logAudit('update', item, diffFields(item.transfers[currentUserId], tData, ['submitDate', 'approveDate', 'returnDate', 'notes', 'needFollowup']), { detail: 'Thư ký phối hợp' });
           const updatePayload = { [`transfers.${currentUserId}`]: tData };
 
-          editingId = null;
-          renderTable();
           await updateDoc(docRef, updatePayload);
         }
+        closeEditModal();
         showToast("Đã lưu thay đổi tờ trình!", "success");
       } catch (err) {
         showToast("Lỗi khi lưu: " + err.message, "error");
@@ -3934,7 +4529,7 @@
               </label>
               <div class="transfer-time-wrap hidden w-44 shrink-0">
                 <div class="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Thời gian chuyển</div>
-                <input type="text" class="transfer-time-input w-full px-2 py-1 bg-white border-2 border-slate-400 rounded text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-blue-600" data-sec="${escapeHtml(sec.id)}" placeholder="HHmm hoặc dd/mm/yyyy HH:mm">
+                <input type="text" class="transfer-time-input w-full px-2 py-1 bg-white border-2 border-slate-400 rounded text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-blue-600" data-sec="${escapeHtml(sec.id)}">
               </div>
               <div class="shrink-0">${statusBlockHtml}</div>
             </div>
@@ -4170,8 +4765,30 @@
     // =========================================================================
     // 12. BẢNG DỮ LIỆU CHÍNH
     // =========================================================================
+    function renderTodayDocs() {
+      const tbody = document.getElementById('today-docs-tbody');
+      if (!tbody) return;
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const list = (currentUserId ? getAccessibleData() : [])
+        .filter(d => (d.createdAt || 0) >= start.getTime() && (currentUserId === 'Admin' || d.createdBy === currentUserId))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      document.getElementById('today-docs-count').innerText = `Ngày ${getCurrentDateOnly()} • ${list.length} tờ trình`;
+      tbody.innerHTML = list.length ? list.map((d, i) => `
+        <tr class="hover:bg-amber-50/60 cursor-pointer" ondblclick="handleRowDoubleClick('${escapeHtml(d.id)}')" title="Nháy đúp chuột để xem chi tiết luồng xử lý">
+          <td class="p-2 text-center font-bold text-slate-600">${i + 1}</td>
+          <td class="p-2 text-center font-semibold text-blue-900">${escapeHtml(d.docNumber || '--')}</td>
+          <td class="p-2 text-center font-semibold text-slate-800">${escapeHtml(d.docDate || '--')}</td>
+          <td class="p-2 text-center">${renderDateTimeTwoLines(d.receiveDate)}</td>
+          <td class="p-2 text-center">${renderDateTimeTwoLines(d.deadline)}</td>
+          <td class="p-2 font-bold text-slate-900">${escapeHtml(d.unit || '--')}</td>
+          <td class="p-2 text-slate-800 whitespace-pre-line leading-snug">${escapeHtml(d.content || '--')}</td>
+        </tr>`).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Hôm nay chưa tạo tờ trình nào.</td></tr>';
+    }
+
     function saveAndRefreshUI() {
+      renderTodayDocs();
       renderSchedule();
+      renderDashSchedule();
       updateFilterCounts();
       renderTable();
       renderDashboard();
@@ -4180,7 +4797,7 @@
     function updateFilterCounts() {
       const data = getAccessibleData();
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
-      let cntAll = data.length, cntProc = 0, cntFollow = 0, cntComp = 0, cntOver = 0;
+      let cntAll = data.length, cntProc = 0, cntFollow = 0, cntComp = 0, cntOver = 0, cntPO = 0, cntPD = 0;
 
       data.forEach(item => {
         if (getOverdueForItem(item)) cntOver++;
@@ -4188,74 +4805,50 @@
         const hasRet = p.returnDate && String(p.returnDate).trim() !== '';
         if (hasRet && p.needFollowup) cntFollow++;
         else if (hasRet && !p.needFollowup) cntComp++;
-        else cntProc++;
+        else {
+          cntProc++;
+          const pp = isSecretary ? p : getItemPerspective(item, item.createdBy);
+          if (getOverdueInfo(pp)) cntPO++;
+          else if (getDueSoonInfo(pp)) cntPD++;
+        }
       });
 
-      document.getElementById('cnt-all').innerText = cntAll;
-      document.getElementById('cnt-processing').innerText = cntProc;
-      document.getElementById('cnt-followup').innerText = cntFollow;
-      document.getElementById('cnt-completed').innerText = cntComp;
-      document.getElementById('cnt-overdue').innerText = cntOver;
+      const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setCnt('cnt-processing', cntProc);
+      setCnt('cnt-followup', cntFollow);
+      setCnt('cnt-completed', cntComp);
+      setCnt('cnt-overdue', cntOver);
+      setCnt('cnt-proc-overdue', cntPO);
+      setCnt('cnt-proc-due', cntPD);
     }
 
-    window.setFilter = (type) => {
-      currentFilter = type;
-      refreshSortOrder();
-      ['all', 'processing', 'followup', 'completed', 'overdue'].forEach(f => {
-        const btn = document.getElementById(`filter-${f}`);
-        btn.className = f === type
-          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-700 text-white border border-blue-800 shadow-xs transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition';
-      });
-      renderTable();
-    };
-
-    window.toggleAdvancedSearch = function() {
-      const panel = document.getElementById('advanced-search-panel');
-      const icon = document.getElementById('adv-icon');
-      const isHidden = panel.classList.toggle('hidden');
-      icon.className = isHidden ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
-      if (isHidden) resetAdvancedSearch();
-    };
-
-    window.applyAdvancedSearch = () => renderTable();
-
-    window.resetAdvancedSearch = function() {
-      document.getElementById('adv-filter-month').value = '';
-      document.getElementById('adv-filter-unit').value = '';
-      document.getElementById('adv-filter-content').value = '';
-      renderTable();
-    };
 
     function matchesFilterAndSearch(item, perspective) {
-      const search = document.getElementById('search-input').value.toLowerCase();
-      const advMonth = document.getElementById('adv-filter-month').value;
-      const advUnit = document.getElementById('adv-filter-unit').value;
-      const advContent = document.getElementById('adv-filter-content').value.toLowerCase();
-
       const hasRet = perspective.returnDate && String(perspective.returnDate).trim() !== '';
-      const inRetention = statusRetentionMap[item.id] && Date.now() < statusRetentionMap[item.id];
+      const inRetention = !!statusRetentionMap[item.id];
 
       if (!inRetention) {
         if (currentFilter === 'processing' && hasRet) return false;
         if (currentFilter === 'followup' && (!hasRet || !perspective.needFollowup)) return false;
         if (currentFilter === 'completed' && (!hasRet || perspective.needFollowup)) return false;
         if (currentFilter === 'overdue' && !getOverdueInfo(perspective)) return false;
+        if (currentFilter === 'proc_overdue' && (hasRet || !getOverdueInfo(perspective))) return false;
+        if (currentFilter === 'proc_due' && (hasRet || !getDueSoonInfo(perspective))) return false;
       }
 
-      const creatorName = getSecretaryDisplayName(item.createdBy).toLowerCase();
-      const combinedNotes = isViewerOnly() ? getCombinedLeaderOpinions(item).toLowerCase() : (perspective.notes || '').toLowerCase();
-      const matchSearch = (
-        item.unit?.toLowerCase().includes(search) ||
-        item.content?.toLowerCase().includes(search) ||
-        item.docNumber?.toLowerCase().includes(search) ||
-        combinedNotes.includes(search) ||
-        creatorName.includes(search)
-      );
-      if (!matchSearch) return false;
-      if (advMonth && (!perspective.receiveDate || perspective.receiveDate.split('/')[1] !== advMonth)) return false;
-      if (advUnit && item.unit !== advUnit) return false;
-      if (advContent && !item.content?.toLowerCase().includes(advContent)) return false;
+      if (docPane === 'search') {
+        const c = searchCriteria;
+        if (!c) return false;
+        if (c.unit && item.unit !== c.unit) return false;
+        if (c.docNum && !String(item.docNumber || '').toLowerCase().includes(c.docNum)) return false;
+        if (c.content && !String(item.content || '').toLowerCase().includes(c.content)) return false;
+        if (c.from !== null || c.to !== null) {
+          const t = parseToTimestamp(item.docDate);
+          if (t === null) return false;
+          if (c.from !== null && t < c.from) return false;
+          if (c.to !== null && t > c.to) return false;
+        }
+      }
       return true;
     }
 
@@ -4321,18 +4914,16 @@
       });
     }
 
-    function renderRecipientCell(item, isEditing, isOtherScope, isLanhDao) {
+    function renderRecipientCell(item, isOtherScope, isLanhDao) {
       const id = escapeHtml(item.id);
       const val = String(item.recipient || '').trim();
       let body;
-      if (isEditing && !isOtherScope) {
-        body = `<textarea id="edit-recipient-${id}" data-hint="${FIELD_HINTS.recipient}" rows="2" class="w-full px-2 py-1 bg-white border-2 border-blue-600 rounded text-xs font-semibold">${escapeHtml(item.recipient || '')}</textarea>`;
-      } else if (val) {
+      if (val) {
         body = `<div class="font-semibold text-slate-900 whitespace-pre-line leading-snug">${escapeHtml(val)}</div>`;
       } else if (isLanhDao || isOtherScope) {
         body = '<div class="text-slate-400 text-center">--</div>';
       } else {
-        body = `<input type="text" data-fid="${id}:recipient" onchange="directUpdateField('${id}', 'recipient', this.value)" placeholder="Trả về / đưa cho ai" data-hint="${FIELD_HINTS.recipient}" class="w-full px-2 py-1 bg-white border-2 border-dashed border-slate-400 rounded text-xs font-semibold">`;
+        body = `<input type="text" data-fid="${id}:recipient" onchange="directUpdateField('${id}', 'recipient', this.value)" class="w-full px-2 py-1 bg-white border-2 border-dashed border-slate-400 rounded text-xs font-semibold">`;
       }
       return `<td class="p-2 col-recipient-cell c-recipient" onclick="event.stopPropagation()">${body}</td>`;
     }
@@ -4350,7 +4941,7 @@
 
     function renderProgressCell(item, p, ctx) {
       const id = escapeHtml(item.id);
-      const { isEditing, isOtherScope, isLanhDao } = ctx;
+      const { isLanhDao } = ctx;
       const borders = { submitDate: 'border-amber-500', approveDate: 'border-sky-500', returnDate: 'border-emerald-500' };
       const steps = [['receiveDate', 'Nhận', 'rec'], ['submitDate', 'Trình', 'sub'], ['approveDate', 'Duyệt', 'app'], ['returnDate', 'Trả', 'ret']];
       const hasVal = (v) => !!(v && String(v).trim() !== '');
@@ -4364,25 +4955,23 @@
         if (!has) currentTaken = true;
         const keydown = key === 'receiveDate' ? '' : ` onkeydown="handleDateKeydown(event, '${id}', '${key}')"`;
         let body;
-        if (isEditing && !(key === 'receiveDate' && isOtherScope)) {
-          body = `<input type="text" id="edit-${short}-${id}" value="${escapeHtml(val || '')}"${keydown} data-hint="${FIELD_HINTS.time}" class="w-full px-1 py-1 bg-white border-2 border-blue-600 rounded text-xs font-semibold text-center">`;
-        } else if (has) {
+        if (has) {
           const tc = parseToTimestamp(val), tp = prevStep && hasVal(p[prevStep[0]]) ? parseToTimestamp(p[prevStep[0]]) : null;
           body = renderDateTimeTwoLines(val) + ((tc && tp && tc < tp) ? `<div class="cell-warn-msg">⚠ Nhỏ hơn mốc ${prevStep[1]}</div>` : '');
         } else if (key === 'receiveDate' || isLanhDao) {
           body = '<div class="text-slate-400">--</div>';
         } else if (!prevHas) {
-          body = `<input type="text" disabled title="Nhập thời gian ${prevStep[1]} trước" class="w-full px-1 py-1 bg-slate-100 border-2 border-slate-200 rounded text-xs text-center cursor-not-allowed">`;
+          body = `<input type="text" disabled class="w-full px-1 py-1 bg-slate-100 border-2 border-slate-200 rounded text-xs text-center cursor-not-allowed">`;
         } else {
           const warnMsg = cellWarnings.get(`${item.id}:${key}`);
-          body = `<input type="text"${keydown} data-fid="${id}:${key}" onchange="directUpdateField('${id}', '${key}', this.value)" placeholder="..." data-hint="${FIELD_HINTS.time}" class="w-full px-1 py-1 bg-white border-2 ${warnMsg ? 'cell-warn' : 'border-dashed ' + borders[key]} rounded text-xs font-semibold text-center">${warnMsg ? `<div class="cell-warn-msg">${escapeHtml(warnMsg)}</div>` : ''}`;
+          body = `<input type="text"${keydown} data-fid="${id}:${key}" onchange="directUpdateField('${id}', '${key}', this.value)" class="w-full px-1 py-1 bg-white border-2 ${warnMsg ? 'cell-warn' : 'border-dashed ' + borders[key]} rounded text-xs font-semibold text-center">${warnMsg ? `<div class="cell-warn-msg">${escapeHtml(warnMsg)}</div>` : ''}`;
         }
         return `<div class="pstep ${state}"><span class="pstep-dot"></span><div class="pstep-label">${label}</div>${body}</div>`;
       }).join('');
       return `<div class="progress-steps">${cells}</div>`;
     }
 
-    function renderRowHTML(item, idx, isOtherScope = false, showEditExtraCols = false) {
+    function renderRowHTML(item, idx, isOtherScope = false) {
       const isAdmin = currentUserId === 'Admin';
       const isLanhDao = isViewerOnly();
       const isSecretary = !isAdmin && !isLanhDao;
@@ -4398,7 +4987,6 @@
         needFollowup: !!item.needFollowup
       };
 
-      const isEditing = editingId === item.id;
       const st = calculateStatus(p.receiveDate, p.submitDate, p.approveDate, p.returnDate, p.needFollowup, isOtherScope, item);
       const overdue = getOverdueInfo(p);
       const dlTs = getDeadlineTs(p);
@@ -4407,15 +4995,14 @@
       const hasRet = p.returnDate && String(p.returnDate).trim() !== '';
       const hasNotes = p.notes && String(p.notes).trim() !== '';
       const needWarn = hasRet && !hasNotes && !isLanhDao;
+      const dueSoon = (!hasRet && !overdue) ? getDueSoonInfo(p) : null;
+      const dueSoonBadgeHtml = dueSoon ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border bg-amber-100 text-amber-800 border-amber-400" title="Hạn xử lý: ${formatDateTimeLabel(dueSoon.deadlineTs)}">Sắp đến hạn</span></div>` : '';
 
       const transferCount = item.transfers ? Object.keys(item.transfers).length : 0;
       const isLinked = hasLinkedRelation(item);
 
       const stripe = st.text === 'Chưa trình' ? 'red' : ((st.text === 'Đã hoàn thành' || st.text === 'Cần theo dõi') ? 'green' : (st.text === 'Đã duyệt' ? 'sky' : 'amber'));
-      const rowClasses = [
-        'transition cursor-pointer select-none',
-        isEditing ? 'bg-amber-100/80' : 'bg-[#ffffff] hover:bg-slate-50'
-      ].join(' ');
+      const rowClasses = 'transition cursor-pointer select-none bg-[#ffffff] hover:bg-slate-50';
 
       const showRedNewBadge = isOtherScope && isNewIncomingOtherDoc(item);
       const redNewBadgeHtml = showRedNewBadge
@@ -4438,68 +5025,36 @@
             </td>
           ` : ''}
 
-          <td class="p-2 col-unit-cell c-unit" onclick="if(${isEditing}) event.stopPropagation()">
-            ${(isEditing && !isOtherScope)
-              ? `<input type="text" id="edit-unit-${escapeHtml(item.id)}" data-hint="${FIELD_HINTS.unit}" list="unit-suggestions" value="${escapeHtml(item.unit || '')}" class="w-full px-2 py-1 bg-white border-2 border-blue-600 rounded text-xs font-semibold">`
-              : `<div class="font-bold text-slate-900 leading-snug">${escapeHtml(item.unit || '--')}</div>
-                 ${isOtherScope ? `<div class="text-[10px] text-amber-800 font-semibold mt-0.5">Từ: ${escapeHtml(getSecretaryDisplayName(item.createdBy))}</div>` : ''}`
-            }
+          <td class="p-2 col-unit-cell c-unit">
+            <div class="font-bold text-slate-900 leading-snug">${escapeHtml(item.unit || '--')}</div>
+            ${isOtherScope ? `<div class="text-[10px] text-amber-800 font-semibold mt-0.5">Từ: ${escapeHtml(getSecretaryDisplayName(item.createdBy))}</div>` : ''}
           </td>
 
-          ${showEditExtraCols
-            ? `
-              <td class="p-1.5 text-center c-docnum col-docnum-cell" onclick="event.stopPropagation()">
-                ${!isOtherScope
-                  ? `<input type="text" id="edit-docnum-${escapeHtml(item.id)}" data-hint="${FIELD_HINTS.docNumber}" value="${escapeHtml(item.docNumber || '')}" placeholder="Số ký hiệu" class="w-full px-1.5 py-1 bg-white border-2 ${isEditing ? 'border-blue-600' : 'border-slate-300'} rounded text-xs font-semibold text-center">`
-                  : `<div class="text-slate-400 text-[11px]">--</div>`
-                }
-              </td>
-              <td class="p-1.5 text-center c-docdate col-docdate-cell" onclick="event.stopPropagation()">
-                ${!isOtherScope
-                  ? `<input type="text" id="edit-docdate-${escapeHtml(item.id)}" data-hint="${FIELD_HINTS.docDate}" value="${escapeHtml(item.docDate || '')}" placeholder="dd/mm/yyyy" class="w-full px-1.5 py-1 bg-white border-2 ${isEditing ? 'border-blue-600' : 'border-slate-300'} rounded text-xs font-semibold text-center">`
-                  : `<div class="text-slate-400 text-[11px]">--</div>`
-                }
-              </td>
-            `
-            : `${isColShown('docnum') ? `<td class="p-2 text-center c-docnum col-docnum-cell">${escapeHtml(item.docNumber || '--')}</td>` : ''}${isColShown('docdate') ? `<td class="p-2 text-center c-docdate col-docdate-cell">${escapeHtml(item.docDate || '--')}</td>` : ''}`}
+          ${isColShown('docnum') ? `<td class="p-2 text-center c-docnum col-docnum-cell">${escapeHtml(item.docNumber || '--')}</td>` : ''}${isColShown('docdate') ? `<td class="p-2 text-center c-docdate col-docdate-cell">${escapeHtml(item.docDate || '--')}</td>` : ''}
 
-          <td style="min-width: 300px;" class="p-2 col-content-cell c-content" onclick="if(${isEditing}) event.stopPropagation()">
-            ${(isEditing && !isOtherScope)
-              ? `<textarea id="edit-content-${escapeHtml(item.id)}" data-hint="${FIELD_HINTS.content}" class="w-full px-2 py-1 bg-white border-2 border-blue-600 rounded text-xs font-bold" rows="2">${escapeHtml(item.content || '')}</textarea><input type="text" id="edit-deadline-${escapeHtml(item.id)}" value="${escapeHtml(item.deadline || '')}" placeholder="Hạn xử lý" onkeydown="handleDeadlineKeydown(event)" data-hint="${FIELD_HINTS.deadline}" class="mt-1 w-full px-2 py-1 bg-white border-2 border-blue-600 rounded text-xs font-semibold">`
-              : `<div class="mobile-unit">${escapeHtml(item.unit || '--')}</div><div class="text-slate-900 font-medium whitespace-pre-line leading-snug line-clamp-5">${redNewBadgeHtml}${linkBadgeHtml}${escapeHtml(item.content || '--')}</div>${deadlineLineHtml}`
-            }
-          </td>
+          <td style="min-width: 300px;" class="p-2 col-content-cell c-content"><div class="mobile-unit">${escapeHtml(item.unit || '--')}</div><div class="text-slate-900 font-medium whitespace-pre-line leading-snug line-clamp-5">${redNewBadgeHtml}${linkBadgeHtml}${escapeHtml(item.content || '--')}</div>${deadlineLineHtml}</td>
 
-          <td class="p-1.5 col-progress c-progress" onclick="event.stopPropagation()">${renderProgressCell(item, p, { isEditing, isOtherScope, isLanhDao })}</td>
-          ${isColShown('recipient') ? renderRecipientCell(item, isEditing, isOtherScope, isLanhDao) : ''}
+          <td class="p-1.5 col-progress c-progress" onclick="event.stopPropagation()">${renderProgressCell(item, p, { isLanhDao })}</td>
+          ${isColShown('recipient') ? renderRecipientCell(item, isOtherScope, isLanhDao) : ''}
 
           <td class="p-2 col-opinion-cell c-opinion" onclick="event.stopPropagation()">
-            ${isEditing
-              ? `<textarea id="edit-notes-${escapeHtml(item.id)}" data-hint="${FIELD_HINTS.notes}" onkeydown="handleOpinionKeydown(event, '${escapeHtml(item.id)}', true)" class="w-full px-2 py-1 bg-white border-2 border-blue-600 rounded text-xs font-bold" rows="3">${escapeHtml(p.notes || '')}</textarea>`
-              : (!hasNotes
-                  ? (isLanhDao
-                      ? `<div class="text-slate-400 text-center">--</div>`
-                      : `<textarea data-fid="${escapeHtml(item.id)}:notes" onkeydown="handleOpinionKeydown(event, '${escapeHtml(item.id)}', false)" onchange="directUpdateField('${escapeHtml(item.id)}', 'notes', this.value)" placeholder="Enter = Đồng ý, Alt+Enter = xuống dòng" data-hint="${FIELD_HINTS.notes}" rows="3" class="w-full px-2 py-1 ${needWarn ? 'bg-red-50 border-2 border-red-500 animate-pulse' : 'bg-white border-2 border-dashed border-slate-400'} rounded text-xs font-bold"></textarea>`)
-                  : `<div class="text-blue-900 font-semibold whitespace-pre-line leading-snug">${escapeHtml(p.notes)}</div>`)
-            }
+            ${!hasNotes
+              ? (isLanhDao
+                  ? `<div class="text-slate-400 text-center">--</div>`
+                  : `<textarea data-fid="${escapeHtml(item.id)}:notes" onkeydown="handleOpinionKeydown(event, '${escapeHtml(item.id)}', false)" onchange="directUpdateField('${escapeHtml(item.id)}', 'notes', this.value)" rows="3" class="w-full px-2 py-1 ${needWarn ? 'bg-red-50/70 border border-red-500 ring-2 ring-red-500/20' : 'bg-white border-2 border-dashed border-slate-400'} rounded text-xs font-bold"></textarea>`)
+              : `<div class="text-blue-900 font-semibold whitespace-pre-line leading-snug">${escapeHtml(p.notes)}</div>`}
           </td>
 
-          <td class="p-2 text-center c-status">${renderStatusBadgesHTML(st)}${overdue ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${overdue.completed ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-rose-600 text-white border-rose-700'}" title="Hạn xử lý: ${formatDateTimeLabel(overdue.deadlineTs)}${overdue.completed ? ' (đã hoàn thành nhưng trễ hạn)' : ''}">Quá hạn ${formatDuration(overdue.overMs)}</span></div>` : ''}</td>
+          <td class="p-2 text-center c-status">${renderStatusBadgesHTML(st)}${dueSoonBadgeHtml}${overdue ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${overdue.completed ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-rose-600 text-white border-rose-700'}" title="Hạn xử lý: ${formatDateTimeLabel(overdue.deadlineTs)}${overdue.completed ? ' (đã hoàn thành nhưng trễ hạn)' : ''}">Quá hạn ${formatDuration(overdue.overMs)}</span></div>` : ''}</td>
 
           ${!isLanhDao ? `
             <td class="p-2 text-center col-action-cell c-action" onclick="event.stopPropagation()">
               <div class="grid grid-cols-2 gap-1 w-fit mx-auto place-items-center">
                 <span class="inline-flex items-center justify-center w-7 h-7 rounded border-2 ${p.needFollowup ? 'bg-purple-100 border-purple-500' : 'bg-white border-slate-400'} ${!hasRet ? 'opacity-40 cursor-not-allowed' : 'hover:bg-purple-50'}" title="${isOtherScope ? 'Theo dõi cá nhân' : 'Đánh dấu cần theo dõi'}">
-                  ${isEditing
-                    ? `<input type="checkbox" id="edit-follow-${escapeHtml(item.id)}" ${p.needFollowup ? 'checked' : ''} ${!hasRet ? 'disabled' : ''} class="w-3.5 h-3.5 accent-purple-700 border-2 border-slate-800 rounded cursor-pointer">`
-                    : `<input type="checkbox" ${p.needFollowup ? 'checked' : ''} ${!hasRet ? 'disabled' : ''} onchange="directUpdateField('${escapeHtml(item.id)}', 'needFollowup', this.checked)" class="w-3.5 h-3.5 accent-purple-700 border-2 border-slate-800 rounded cursor-pointer">`
-                  }
+                  <input type="checkbox" ${p.needFollowup ? 'checked' : ''} ${!hasRet ? 'disabled' : ''} onchange="directUpdateField('${escapeHtml(item.id)}', 'needFollowup', this.checked)" class="w-3.5 h-3.5 accent-purple-700 border-2 border-slate-800 rounded cursor-pointer">
                 </span>
 
-                ${isEditing
-                  ? `<button onclick="saveRowEdit('${escapeHtml(item.id)}')" class="w-7 h-7 inline-flex items-center justify-center text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg border-2 border-emerald-500 font-bold text-xs transition" title="Lưu"><i class="fa-solid fa-check"></i></button>`
-                  : `<button onclick="toggleEdit('${escapeHtml(item.id)}')" class="w-7 h-7 inline-flex items-center justify-center text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-lg font-bold text-xs transition" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>`
-                }
+                <button onclick="toggleEdit('${escapeHtml(item.id)}')" class="w-7 h-7 inline-flex items-center justify-center text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-lg font-bold text-xs transition" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
 
                 ${!isOtherScope ? `
                   <button onclick="openTransferModal('${escapeHtml(item.id)}')" class="relative w-7 h-7 inline-flex items-center justify-center text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-400 rounded-lg font-bold text-xs transition" title="Chuyển / Thu hồi cho thư ký khác">
@@ -4516,11 +5071,10 @@
       `;
     }
 
-    function syncMainTableEditColumns(isAnyRowEditing) {
-      document.getElementById('th-edit-docNumber')?.classList.toggle('hidden', !(isAnyRowEditing || isColShown('docnum')));
-      document.getElementById('th-edit-docDate')?.classList.toggle('hidden', !(isAnyRowEditing || isColShown('docdate')));
+    function syncMainTableEditColumns() {
+      document.getElementById('th-edit-docNumber')?.classList.toggle('hidden', !isColShown('docnum'));
+      document.getElementById('th-edit-docDate')?.classList.toggle('hidden', !isColShown('docdate'));
       document.getElementById('th-col-recipient')?.classList.toggle('hidden', !isColShown('recipient'));
-      document.getElementById('main-doc-table')?.classList.toggle('editing-table', !!isAnyRowEditing);
     }
 
     let collapsedSections = {};
@@ -4561,6 +5115,7 @@
       const drafts = captureTableDrafts();
       renderTableInner();
       restoreTableDrafts(drafts);
+      refreshPickerAnchor();
     }
 
     function renderTableInner() {
@@ -4571,29 +5126,27 @@
       const isLanhDao = isViewerOnly();
       const isSecretary = !isAdmin && !isLanhDao;
 
-      const editingItem = editingId ? reportData.find(d => d.id === editingId) : null;
-      const isEditingOtherScope = !!(
-        editingItem &&
-        isSecretary &&
-        getItemPerspective(editingItem, currentUserId).scope === 'other'
-      );
-
-      const showEditExtraCols = !!editingId && !isLanhDao && !isEditingOtherScope;
-      syncMainTableEditColumns(showEditExtraCols);
-      document.getElementById('main-doc-table').classList.toggle('is-editing', !!editingId);
+      syncMainTableEditColumns();
 
       const baseCols = isAdmin ? 8 : (isLanhDao ? 6 : 7);
-      const hiddenCnt = (!editingId && isTableSettingsActive()) ? TABLE_COLS.filter(([k, , canHide]) => canHide && k !== 'docnum' && k !== 'docdate' && k !== 'recipient' && (k !== 'creator' || isAdmin) && !tableSettings.columns[k].visible).length : 0;
-      const extraCols = (showEditExtraCols ? 2 : ((isColShown('docnum') ? 1 : 0) + (isColShown('docdate') ? 1 : 0))) + (isColShown('recipient') ? 1 : 0);
+      const hiddenCnt = isTableSettingsActive() ? TABLE_COLS.filter(([k, , canHide]) => canHide && k !== 'docnum' && k !== 'docdate' && k !== 'recipient' && (k !== 'creator' || isAdmin) && !tableSettings.columns[k].visible).length : 0;
+      const extraCols = (isColShown('docnum') ? 1 : 0) + (isColShown('docdate') ? 1 : 0) + (isColShown('recipient') ? 1 : 0);
       const totalCols = baseCols - hiddenCnt + extraCols;
       const accessible = getAccessibleData();
+
+      if (docPane === 'search' && !searchCriteria) {
+        setPaneCount(null);
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="p-8 text-center text-slate-500">Nhập điều kiện rồi bấm "Tìm kiếm" để hiển thị tờ trình.</td></tr>`;
+        return;
+      }
 
       if (!isSecretary) {
         let filtered = accessible.filter(item => matchesFilterAndSearch(item, getItemPerspective(item, item.createdBy)));
         filtered = sortByWorkflowPriority(filtered, false);
+        setPaneCount(filtered.length);
         tbody.innerHTML = !filtered.length
           ? `<tr><td colspan="${totalCols}" class="p-8 text-center text-slate-500">Không tìm thấy dữ liệu tờ trình phù hợp.</td></tr>`
-          : filtered.map((item, idx) => renderRowHTML(item, idx, false, showEditExtraCols)).join('');
+          : filtered.map((item, idx) => renderRowHTML(item, idx, false)).join('');
         return;
       }
 
@@ -4609,6 +5162,7 @@
 
       ownItems = sortByWorkflowPriority(ownItems, false);
       otherItems = sortByWorkflowPriority(otherItems, true);
+      setPaneCount(ownItems.length + otherItems.length);
       const newItems = otherItems.filter(i => getWorkflowSortKey(i, true).isNew);
       otherItems = otherItems.filter(i => !getWorkflowSortKey(i, true).isNew);
 
@@ -4623,7 +5177,7 @@
         if (collapsed) return header;
         return header + (items.length === 0
           ? `<tr><td colspan="${totalCols}" class="p-4 text-center text-slate-500 italic">Chưa có tờ trình nào</td></tr>`
-          : items.map((item, idx) => renderRowHTML(item, idx, isOther, showEditExtraCols)).join(''));
+          : items.map((item, idx) => renderRowHTML(item, idx, isOther)).join(''));
       };
 
       let html = '';
@@ -4633,7 +5187,6 @@
 
       tbody.innerHTML = html;
     }
-    document.getElementById('search-input').addEventListener('input', renderTable);
 
     // =========================================================================
     // 13. BÁO CÁO & XUẤT DOCX
@@ -4646,14 +5199,14 @@
           : `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${esc(getSecretaryDisplayName(i.createdBy))}</span>`,
         text: (i) => i._scope === 'other' ? 'Phối hợp' : getSecretaryDisplayName(i.createdBy) },
       { key: 'unit', label: 'Đơn vị trình', def: true, html: (i) => `<span class="font-bold text-slate-900">${esc(i.unit || '--')}</span>`, text: (i) => i.unit || '' },
-      { key: 'docnum', label: 'Số ký hiệu', def: false, align: 'center', html: (i) => esc(i.docNumber || '--'), text: (i) => i.docNumber || '' },
-      { key: 'docdate', label: 'Ngày tờ trình', def: false, align: 'center', html: (i) => esc(i.docDate || '--'), text: (i) => i.docDate || '' },
+      { key: 'docnum', label: 'Số ký hiệu', def: true, align: 'center', html: (i) => esc(i.docNumber || '--'), text: (i) => i.docNumber || '' },
+      { key: 'docdate', label: 'Ngày tờ trình', def: true, align: 'center', html: (i) => esc(i.docDate || '--'), text: (i) => i.docDate || '' },
       { key: 'content', label: 'Trích yếu Tờ trình', def: true, html: (i) => `<span class="text-slate-800">${esc(i.content || '--')}</span>`, text: (i) => i.content || '' },
       { key: 'deadline', label: 'Hạn xử lý', def: false, align: 'center', html: (i) => esc(i.deadline || '--'), text: (i) => i.deadline || '' },
-      { key: 'receiveDate', label: 'Thời gian nhận', def: true, align: 'center', sortable: true, html: (i) => esc(i._receiveDate || '--'), text: (i) => i._receiveDate || '' },
-      { key: 'submitDate', label: 'Thời gian trình', def: true, align: 'center', sortable: true, html: (i) => esc(i._submitDate || '--'), text: (i) => i._submitDate || '' },
-      { key: 'approveDate', label: 'Thời gian duyệt', def: true, align: 'center', sortable: true, html: (i) => esc(i._approveDate || '--'), text: (i) => i._approveDate || '' },
-      { key: 'returnDate', label: 'Thời gian trả', def: true, align: 'center', sortable: true, html: (i) => esc(i._returnDate || '--'), text: (i) => i._returnDate || '' },
+      { key: 'receiveDate', label: 'Thời gian nhận', def: true, align: 'center', html: (i) => esc(i._receiveDate || '--'), text: (i) => i._receiveDate || '' },
+      { key: 'submitDate', label: 'Thời gian trình', def: true, align: 'center', html: (i) => esc(i._submitDate || '--'), text: (i) => i._submitDate || '' },
+      { key: 'approveDate', label: 'Thời gian duyệt', def: true, align: 'center', html: (i) => esc(i._approveDate || '--'), text: (i) => i._approveDate || '' },
+      { key: 'returnDate', label: 'Thời gian trả', def: true, align: 'center', html: (i) => esc(i._returnDate || '--'), text: (i) => i._returnDate || '' },
       { key: 'recipient', label: 'Người nhận', def: false, html: (i) => esc(i.recipient || '--'), text: (i) => i.recipient || '' },
       { key: 'opinion', label: 'Ý kiến chỉ đạo', def: true, html: (i) => `<span class="whitespace-pre-line">${esc(i._notes || '--')}</span>`, text: (i) => i._notes || '' },
       { key: 'status', label: 'Trạng thái', def: true, align: 'center', html: (i) => renderStatusBadgesHTML(i._st), text: (i) => i._st.text }
@@ -4669,11 +5222,22 @@
 
     // Lọc đơn vị / trạng thái / chọn ý kiến chỉ đạo chỉ hiện khi tích cột tương ứng
     window.updateReportFilterVisibility = function() {
-      const on = (k) => !!document.getElementById(`rep-col-${k}`)?.checked;
+      const on = !!document.getElementById('rep-col-opinion')?.checked;
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
-      document.getElementById('report-unit-box')?.classList.toggle('hidden', !on('unit'));
-      document.getElementById('report-status-box')?.classList.toggle('hidden', !on('status'));
-      document.getElementById('report-opinion-box')?.classList.toggle('hidden', !(on('opinion') && isSecretary));
+      document.getElementById('report-opinion-box')?.classList.toggle('hidden', !(on && isSecretary));
+    };
+
+    window.resetReportForm = function() {
+      ['report-from-date', 'report-to-date'].forEach(id => { document.getElementById(id).value = ''; });
+      reportSelectAll('rep-unit-cb', true);
+      reportSelectAll('rep-status-cb', true);
+      REPORT_COLS.forEach(c => { const cb = document.getElementById(`rep-col-${c.key}`); if (cb) cb.checked = c.def; });
+      const mine = document.querySelector('input[name="rep-opinion-mode"][value="mine"]');
+      if (mine) mine.checked = true;
+      reportSortField = null; reportSortOrder = 'asc'; lastFilteredReportData = [];
+      document.getElementById('report-result').classList.add('hidden');
+      document.getElementById('report-empty-hint').classList.remove('hidden');
+      updateReportFilterVisibility();
     };
 
     function renderReportColumnPicker() {
@@ -4708,8 +5272,13 @@
     window.generateReportSummary = function() {
       const fromVal = document.getElementById('report-from-date').value.trim();
       const toVal = document.getElementById('report-to-date').value.trim();
-      const tFrom = fromVal ? parseToTimestamp(parseDateTimeInput(fromVal) + (fromVal.includes(':') ? '' : " 00:00")) : null;
-      const tTo = toVal ? parseToTimestamp(parseDateTimeInput(toVal) + (toVal.includes(':') ? '' : " 23:59")) : null;
+      const tFrom = fromVal ? parseToTimestamp(parseDateTimeInput(fromVal)) : null;
+      const tToRaw = toVal ? parseToTimestamp(parseDateTimeInput(toVal)) : null;
+      if (fromVal && tFrom === null) return showToast('Ngày bắt đầu không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
+      if (toVal && tToRaw === null) return showToast('Ngày kết thúc không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
+      if (tFrom !== null && tToRaw !== null && tToRaw < tFrom) return showToast('"Đến ngày" phải sau hoặc bằng "Từ ngày"!', 'warning');
+      const tTo = tToRaw !== null ? tToRaw + 86399999 : null;
+      const dateFilterOn = tFrom !== null || tTo !== null;
       const cols = REPORT_COLS.filter(c => document.getElementById(`rep-col-${c.key}`)?.checked);
       if (!cols.length) return showToast('Vui lòng chọn ít nhất 1 cột hiển thị!', 'warning');
       try { localStorage.setItem('app_report_cols', JSON.stringify(cols.map(c => c.key))); } catch (err) {}
@@ -4717,10 +5286,10 @@
       const statusSet = new Set([...document.querySelectorAll('.rep-status-cb:checked')].map(cb => cb.value));
       const isSecretary = currentUserId !== 'Admin' && !isViewerOnly();
       const opinionMode = isSecretary ? (document.querySelector('input[name="rep-opinion-mode"]:checked')?.value || 'mine') : 'all';
-      const unitFilterOn = cols.some(c => c.key === 'unit'), statusFilterOn = cols.some(c => c.key === 'status');
       lastReportCols = [REPORT_TT, ...cols];
 
-      let periodText = (fromVal || toVal) ? `Từ ${fromVal || '...'} đến ${toVal || '...'}` : 'Toàn bộ thời gian';
+      const fromDisp = fromVal ? parseDateTimeInput(fromVal) : '', toDisp = toVal ? parseDateTimeInput(toVal) : '';
+      let periodText = 'Ngày tờ trình: ' + (fromDisp && toDisp ? `từ ${fromDisp} đến ${toDisp}` : (fromDisp ? `từ ${fromDisp}` : (toDisp ? `đến ${toDisp}` : 'tất cả')));
       if (isViewerOnly() && selectedLeaderFilter) periodText += ` • Lãnh đạo phụ trách: ${selectedLeaderFilter}`;
       document.getElementById('rep-period-label').innerText = periodText;
 
@@ -4746,21 +5315,17 @@
           _st: calculateStatus(p.receiveDate, p.submitDate, p.approveDate, p.returnDate, p.needFollowup, p.scope === 'other', item)
         };
       }).filter(item => {
-        const tRec = parseToTimestamp(item._receiveDate);
-        if (!tRec) return false;
-        if (tFrom && tRec < tFrom) return false;
-        if (tTo && tRec > tTo) return false;
-        if (unitFilterOn && !unitSet.has(item.unit)) return false;
-        if (statusFilterOn && !statusSet.has(item._st.text)) return false;
+        if (dateFilterOn) {
+          const t = parseToTimestamp(item.docDate);
+          if (t === null) return false;
+          if (tFrom !== null && t < tFrom) return false;
+          if (tTo !== null && t > tTo) return false;
+        }
+        if (item.unit && !unitSet.has(item.unit)) return false;
+        if (!statusSet.has(item._st.text)) return false;
         return true;
       });
 
-      renderReportTable();
-    };
-
-    window.toggleReportSort = function(field) {
-      if (reportSortField === field) reportSortOrder = reportSortOrder === 'asc' ? 'desc' : 'asc';
-      else { reportSortField = field; reportSortOrder = 'asc'; }
       renderReportTable();
     };
 
@@ -4769,23 +5334,13 @@
       document.getElementById('report-result').classList.remove('hidden');
       document.getElementById('report-empty-hint').classList.add('hidden');
 
-      if (reportSortField) {
-        const mapKey = `_${reportSortField}`;
-        lastFilteredReportData.sort((a, b) => {
-          const tA = parseToTimestamp(a[mapKey]), tB = parseToTimestamp(b[mapKey]);
-          if (tA === null && tB === null) return 0;
-          return reportSortOrder === 'asc' ? (tA || 0) - (tB || 0) : (tB || 0) - (tA || 0);
-        });
-      }
       document.getElementById('rep-total-count').innerText = lastFilteredReportData.length;
       document.getElementById('rep-unit-count').innerText = [...new Set(lastFilteredReportData.map(i => i.unit).filter(Boolean))].length;
+      const doneN = lastFilteredReportData.filter(i => ['Đã hoàn thành', 'Cần theo dõi'].includes(i._st.text)).length;
+      document.getElementById('rep-done-count').innerText = doneN;
+      document.getElementById('rep-open-count').innerText = lastFilteredReportData.length - doneN;
 
-      document.getElementById('report-thead').innerHTML = `<tr class="bg-amber-100 text-slate-900 border-b-2 border-slate-300 font-bold">${cols.map(c => {
-        const icon = reportSortField === c.key ? (reportSortOrder === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down') : 'fa-sort';
-        return c.sortable
-          ? `<th class="p-2 text-center cursor-pointer hover:bg-amber-200 whitespace-nowrap" onclick="toggleReportSort('${c.key}')">${esc(c.label)} <i class="fa-solid ${icon}"></i></th>`
-          : `<th class="p-2 ${c.align === 'center' ? 'text-center' : ''}">${esc(c.label)}</th>`;
-      }).join('')}</tr>`;
+      document.getElementById('report-thead').innerHTML = `<tr class="bg-amber-100 text-slate-900 border-b-2 border-slate-300 font-bold">${cols.map(c => `<th class="p-2 ${c.align === 'center' ? 'text-center' : ''}">${esc(c.label)}</th>`).join('')}</tr>`;
 
       const tbody = document.getElementById('report-table-body');
       if (!lastFilteredReportData.length) {
@@ -4798,27 +5353,6 @@
         </tr>`).join('');
     }
 
-    window.exportDocxReport = function() {
-      if (!lastFilteredReportData.length) return showToast("Vui lòng bấm 'Tạo Báo Cáo' trước khi xuất file!", "warning");
-      const cols = lastReportCols;
-      const units = [...new Set(lastFilteredReportData.map(i => i.unit).filter(Boolean))];
-      const userTitle = usersMap[currentUserId]?.displayName || currentUserId;
-      const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>body{font-family:'Times New Roman',serif;font-size:13pt;}h2,h3{text-align:center;text-transform:uppercase;margin:4px 0;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #000;padding:6px;font-size:11pt;vertical-align:top;}th{background:#f2f2f2;text-align:center;}</style></head><body>
-      <h3>VĂN PHÒNG KHO BẠC NHÀ NƯỚC</h3><h2>BÁO CÁO THỐNG KÊ QUẢN LÝ TỜ TRÌNH</h2>
-      <p style="text-align:center;"><i>Người xuất báo cáo: ${esc(userTitle)} (${esc(document.getElementById('rep-period-label').innerText)})</i></p>
-      <p><b>1. Tổng số lượng tờ trình:</b> ${lastFilteredReportData.length}</p>
-      <p><b>2. Tổng số đơn vị trình (${units.length}):</b> ${esc(units.join(', '))}</p>
-      <table><thead><tr>${cols.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>
-      ${lastFilteredReportData.map((i, idx) => `<tr>${cols.map(c => `<td${c.align === 'center' ? ' align="center"' : ''}>${esc(c.text(i, idx)).replace(/\n/g, '<br>')}</td>`).join('')}</tr>`).join('')}
-      </tbody></table></body></html>`;
-      const blob = new Blob(['\ufeff' + html], { type: 'application/msword' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Bao_Cao_To_Trinh_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    };
 
     // =========================================================================
     // LỊCH CÔNG TÁC
@@ -5122,19 +5656,198 @@
       }, true);
     };
 
+    // ----- XUẤT TOÀN BỘ DỮ LIỆU RA EXCEL (Admin) -----
+    function loadXlsxLib() {
+      if (window.XLSX) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        el.onload = resolve;
+        el.onerror = () => { el.remove(); reject(new Error('Không tải được thư viện Excel, kiểm tra kết nối mạng.')); };
+        document.head.appendChild(el);
+      });
+    }
+
+    function addSheet(wb, name, header, widths, rows) {
+      // Ô Excel chứa tối đa 32.767 ký tự
+      const data = [header, ...rows].map(r => r.map(v => typeof v === 'number' ? v : String(v ?? '').slice(0, 32767)));
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = widths.map(wch => ({ wch }));
+      ws['!autofilter'] = { ref: ws['!ref'] };
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    }
+
+    const yesNo = (v) => v ? 'Có' : '';
+    const overdueText = (info) => info ? `Quá hạn ${formatDuration(info.overMs)}` : '';
+    const stampText = (ts) => ts ? formatDateTimeLabel(ts) : '';
+
+    function buildDocSheets(wb, docs) {
+      const byId = new Map(reportData.map(d => [d.id, d]));
+      docs.forEach(d => byId.set(d.id, d));
+      const linkText = (id) => id ? (byId.has(id) ? describeDoc(byId.get(id)) : id) : '';
+      const summary = [], detail = [];
+      docs.forEach((d, i) => {
+        const transferIds = Object.keys(d.transfers || {});
+        summary.push([i + 1, d.docNumber, d.docDate, d.unit, d.content, getSecretaryDisplayName(d.createdBy),
+          transferIds.map(getSecretaryDisplayName).join(', '), d.receiveDate, d.deadline, d.submitDate, d.approveDate, d.returnDate,
+          calculateLeaderViewStatus(d).text, overdueText(getOverdueInfo(getItemPerspective(d, d.createdBy))),
+          getCombinedLeaderOpinions(d), d.recipient, linkText(d.linkedToDocId), stampText(d.createdAt)]);
+        [d.createdBy, ...transferIds].forEach((secId, k) => {
+          const p = getItemPerspective(d, secId);
+          detail.push([i + 1, d.docNumber, d.unit, d.content, k === 0 ? 'Chủ trì' : 'Phối hợp', getSecretaryDisplayName(secId),
+            usersMap[secId]?.leaderName || '', k === 0 ? '' : d.transfers[secId].transferredAt,
+            p.receiveDate, p.submitDate, p.approveDate, p.returnDate,
+            calculatePopupFlowStatus(p.receiveDate, p.submitDate, p.approveDate, p.returnDate).text,
+            overdueText(getOverdueInfo(p)), p.notes, yesNo(p.needFollowup)]);
+        });
+      });
+      addSheet(wb, 'Tờ trình',
+        ['TT', 'Số ký hiệu', 'Ngày tờ trình', 'Đơn vị trình', 'Trích yếu', 'Thư ký chủ trì', 'Thư ký phối hợp', 'Thời gian nhận', 'Hạn xử lý', 'Thời gian trình (chủ trì)', 'Thời gian duyệt (chủ trì)', 'Thời gian trả (chủ trì)', 'Trạng thái chung', 'Quá hạn (chủ trì)', 'Ý kiến chỉ đạo (tất cả)', 'Người nhận', 'Liên kết với', 'Thời điểm nhập'],
+        [6, 18, 14, 20, 60, 18, 24, 17, 17, 17, 17, 17, 16, 18, 50, 20, 40, 17], summary);
+      addSheet(wb, 'Xử lý theo thư ký',
+        ['TT tờ trình', 'Số ký hiệu', 'Đơn vị trình', 'Trích yếu', 'Vai trò', 'Thư ký', 'Lãnh đạo phụ trách', 'Thời gian chuyển', 'Thời gian nhận', 'Thời gian trình', 'Thời gian duyệt', 'Thời gian trả', 'Trạng thái', 'Quá hạn', 'Ý kiến chỉ đạo', 'Cần theo dõi'],
+        [11, 18, 20, 60, 11, 18, 26, 17, 17, 17, 17, 17, 16, 18, 50, 13], detail);
+    }
+
+    function buildScheduleSheet(wb, events) {
+      addSheet(wb, 'Lịch công tác',
+        ['TT', 'Từ ngày', 'Đến ngày', 'Giờ bắt đầu', 'Giờ kết thúc', 'Hình thức', 'Lãnh đạo', 'Nội dung', 'Địa điểm', 'Lãnh đạo tham dự', 'Đơn vị tham dự', 'Khách mời', 'Người nhập', 'Thời điểm nhập', 'Cập nhật lần cuối'],
+        [6, 12, 12, 12, 12, 12, 26, 60, 28, 30, 40, 28, 18, 17, 17],
+        events.map((e, i) => [i + 1, isoToDMY(e.date), isoToDMY(e.endDate || e.date), e.startTime, e.endTime, SCHEDULE_KINDS[evKind(e)],
+          e.leader, e.content, e.location, (e.attendeeLeaders || []).join(', '),
+          isAllUnitsEvent(e) ? 'Tất cả các đơn vị' : (e.attendeeUnits || []).join(', '), e.guests,
+          getSecretaryDisplayName(e.createdBy), stampText(e.createdAt), stampText(e.updatedAt)]));
+    }
+
+    window.exportAllData = async function() {
+      if (currentUserId !== 'Admin') return;
+      const wantDocs = document.getElementById('export-docs').checked;
+      const wantSched = document.getElementById('export-sched').checked;
+      if (!wantDocs && !wantSched) return showToast('Vui lòng chọn ít nhất 1 loại dữ liệu!', 'warning');
+      const fromRaw = document.getElementById('export-from').value.trim();
+      const toRaw = document.getElementById('export-to').value.trim();
+      const from = fromRaw ? parseScheduleDate(fromRaw) : '';
+      const to = toRaw ? parseScheduleDate(toRaw) : '';
+      if (from === null || to === null) return showToast('Ngày không hợp lệ (dd/mm/yyyy)!', 'warning');
+      if (from && to && from > to) return showToast('"Từ ngày" phải trước hoặc bằng "Đến ngày"!', 'warning');
+      const inRange = (start, end) => (!from || end >= from) && (!to || start <= to);
+      const readAll = async (name) => (await getDocs(collection(db, name))).docs.map(x => ({ id: x.id, ...x.data() }));
+      const btn = document.getElementById('export-btn');
+      btn.disabled = true;
+      try {
+        await loadXlsxLib();
+        const wb = XLSX.utils.book_new();
+        const counts = [];
+        if (wantDocs) {
+          const recTs = (d) => parseToTimestamp(d.receiveDate) || d.createdAt || 0;
+          const docs = (await readAll('toTrinhs'))
+            .filter(d => { const day = toISODate(new Date(recTs(d))); return inRange(day, day); })
+            .sort((a, b) => recTs(a) - recTs(b));
+          buildDocSheets(wb, docs);
+          counts.push(`${docs.length} tờ trình`);
+        }
+        if (wantSched) {
+          const events = (await readAll('schedules'))
+            .filter(e => inRange(e.date || '', e.endDate || e.date || ''))
+            .sort((a, b) => `${a.date} ${a.startTime || ''}`.localeCompare(`${b.date} ${b.startTime || ''}`));
+          buildScheduleSheet(wb, events);
+          counts.push(`${events.length} lịch công tác`);
+        }
+        XLSX.writeFile(wb, `Du_Lieu_KBNN_${toISODate(new Date()).replace(/-/g, '')}.xlsx`);
+        logAudit('export', null, [], { detail: `Xuất ${counts.join(', ')}` });
+        showToast(`Đã xuất ${counts.join(', ')}!`, 'success');
+      } catch (err) {
+        showToast('Lỗi xuất dữ liệu: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     // =========================================================================
     // 14. DASHBOARD & ĐIỀU HƯỚNG TAB
     // =========================================================================
+// ----- LỊCH CÔNG TÁC TRÊN DASHBOARD (hôm nay + 2 ngày tiếp theo, chỉ xem) -----
+    let dashSchedUnsubs = [];
+    let dashSchedParts = {};
+    let dashSchedData = [];
+    let dashSchedFrom = '';
+
+    function stopDashScheduleListener() {
+      dashSchedUnsubs.forEach(u => u());
+      dashSchedUnsubs = []; dashSchedParts = {}; dashSchedData = []; dashSchedFrom = '';
+      renderDashSchedule();
+    }
+
+    function startDashScheduleListener() {
+      if (!currentUserId) return;
+      dashSchedUnsubs.forEach(u => u());
+      dashSchedUnsubs = []; dashSchedParts = {};
+      const today = new Date();
+      const from = toISODate(today), to = toISODate(addDays(today, 2));
+      dashSchedFrom = from;
+      const mondays = [...new Set([toISODate(getMonday(today)), toISODate(getMonday(addDays(today, 2)))])];
+      const onErr = (err) => console.error('Lỗi đồng bộ lịch công tác (Dashboard):', err);
+      const upd = (key) => (snap) => {
+        const arr = [];
+        snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+        dashSchedParts[key] = arr;
+        dashSchedData = [...new Map(Object.values(dashSchedParts).flat().map(e => [e.id, e])).values()];
+        renderDashSchedule();
+      };
+      // (a) lịch bắt đầu trong 3 ngày; (b) lịch nhiều ngày bắt đầu trước đó và đi qua các ngày này
+      dashSchedUnsubs.push(onSnapshot(query(collection(db, "schedules"), where("date", ">=", from), where("date", "<=", to)), upd('a'), onErr));
+      mondays.forEach((m, i) => dashSchedUnsubs.push(onSnapshot(query(collection(db, "schedules"), where("weekKeys", "array-contains", m)), upd('b' + i), onErr)));
+    }
+    // Sang ngày mới thì tự đổi khoảng 3 ngày hiển thị
+    setInterval(() => { if (currentUserId && dashSchedFrom && dashSchedFrom !== toISODate(new Date())) startDashScheduleListener(); }, 60000);
+
+    function renderDashSchedule() {
+      const thead = document.getElementById('dash-schedule-thead');
+      const tbody = document.getElementById('dash-schedule-tbody');
+      if (!thead || !tbody) return;
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = [0, 1, 2].map(i => addDays(base, i));
+      const leaders = getLeadersOrdered();
+      dashSchedData.forEach(ev => { if (ev.leader && !leaders.includes(ev.leader)) leaders.push(ev.leader); });
+      if (!currentUserId || !leaders.length) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">Chưa có dữ liệu lịch công tác.</td></tr>';
+        return;
+      }
+      thead.innerHTML = `<tr><th class="sched-day-th p-2 text-center">Thời gian</th>${leaders.map(l => `<th class="p-2 text-center sched-leader-th">${escapeHtml(l)}</th>`).join('')}</tr>`;
+      const fmt = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+      tbody.innerHTML = days.map((d, idx) => {
+        const ds = toISODate(d);
+        const cells = leaders.map(l => {
+          const evs = dashSchedData.filter(ev => (ev.leader === l || (ev.attendeeLeaders || []).includes(l)) && ev.date <= ds && (ev.endDate || ev.date) >= ds)
+            .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+          return `<td class="p-1.5 ${idx === 0 ? 'bg-amber-50' : ''}">${evs.map(ev => {
+            const att = scheduleComponents(ev);
+            return `<div class="sched-item sched-ro kind-${evKind(ev)}">
+              <div class="flex flex-wrap items-center gap-1.5"><span class="sched-kind sched-kind-${evKind(ev)}">${SCHEDULE_KINDS[evKind(ev)]}</span><span class="font-extrabold text-blue-900">${escapeHtml(scheduleTimeLabel(ev))}</span></div>
+              <div class="font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(ev.content || '')}</div>
+              ${ev.location ? `<div class="text-slate-600"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escapeHtml(ev.location)}</div>` : ''}
+              ${att.length ? `<div class="text-xs text-slate-500 mt-0.5"><b>Thành phần:</b> ${escapeHtml(att.join(', '))}</div>` : ''}
+              ${(ev.guests || '').trim() ? `<div class="text-xs text-slate-500 mt-0.5"><b>Khách mời:</b> ${escapeHtml(ev.guests.trim())}</div>` : ''}
+            </div>`;
+          }).join('')}</td>`;
+        }).join('');
+        return `<tr><td class="sched-day p-2 text-center ${idx === 0 ? 'bg-amber-100' : ''}">${idx === 0 ? '<div class="text-[11px] font-extrabold text-rose-600 uppercase">Hôm nay</div>' : ''}<div class="font-extrabold text-slate-900">${DOW_LABELS[d.getDay()]}</div><div class="text-xs font-semibold text-slate-600">${fmt(d)}</div></td>${cells}</tr>`;
+      }).join('');
+    }
+
     function renderDashboard() {
       const data = getAccessibleData();
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
 
-      let pending = 0, proc = 0, comp = 0, overdue = 0;
+      let pending = 0, proc = 0, comp = 0, overdue = 0, dueSoon = 0;
       let ownCount = 0, otherCount = 0;
       let totalProcessingTimeMs = 0;
       let countWithSubmitAndReturn = 0;
 
       const unitMap = {};
+      const overdueUnitMap = {};
       const monthMap = { T1:0, T2:0, T3:0, T4:0, T5:0, T6:0, T7:0, T8:0, T9:0, T10:0, T11:0, T12:0 };
 
       data.forEach(d => {
@@ -5152,7 +5865,11 @@
         else ownCount++;
 
         const st = calculateStatus(p.receiveDate, p.submitDate, p.approveDate, p.returnDate, p.needFollowup, p.scope === 'other', d).text;
-        if (getOverdueInfo(p)) overdue++;
+        if (getOverdueInfo(p)) {
+          overdue++;
+          if (d.unit) overdueUnitMap[d.unit] = (overdueUnitMap[d.unit] || 0) + 1;
+        }
+        if (getDueSoonInfo(p)) dueSoon++;
         if (st === 'Chưa trình') pending++;
         else if (['Đang trình', 'Đã duyệt', 'Đang trình LĐ khác'].includes(st)) proc++;
         else if (['Đã hoàn thành', 'Cần theo dõi'].includes(st)) {
@@ -5185,6 +5902,7 @@
       document.getElementById('stat-processing').innerText = proc;
       document.getElementById('stat-completed').innerText = comp;
       document.getElementById('stat-overdue').innerText = overdue;
+      document.getElementById('stat-due-soon').innerText = dueSoon;
 
       const avgHours = countWithSubmitAndReturn > 0
         ? (totalProcessingTimeMs / countWithSubmitAndReturn / (1000 * 60 * 60)).toFixed(1)
@@ -5203,13 +5921,25 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
       });
 
+      const topOverdue = Object.entries(overdueUnitMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      document.getElementById('chart-overdue-empty').classList.toggle('hidden', topOverdue.length > 0);
+      if (overdueUnitChart) overdueUnitChart.destroy();
+      overdueUnitChart = new Chart(document.getElementById('chart-overdue-unit'), {
+        type: 'bar',
+        data: {
+          labels: topOverdue.map(item => item[0]),
+          datasets: [{ label: 'Số tờ trình quá hạn', data: topOverdue.map(item => item[1]), backgroundColor: '#e11d48', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
       if (monthChart) monthChart.destroy();
       monthChart = new Chart(document.getElementById('chart-month'), {
         type: 'line',
         data: {
           labels: Object.keys(monthMap),
           datasets: [{
-            label: 'Số lượng tờ trình',
+            label: 'Số tờ trình',
             data: Object.values(monthMap),
             borderColor: '#10b981',
             backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -5221,16 +5951,122 @@
       });
     }
 
+    // ----- MENU TRÁI: QUẢN LÝ TỜ TRÌNH -----
+    let docPane = 'processing';
+    let searchCriteria = null;
+    let lookupOpen = false;
+    const PANE_FILTER = { processing: 'processing', proc_overdue: 'proc_overdue', proc_due: 'proc_due', followup: 'followup', completed: 'completed', overdue: 'overdue', search: 'all' };
+    const PANE_META = {
+      processing: ['fa-hourglass-half', 'Tờ trình đang xử lý'],
+      proc_overdue: ['fa-triangle-exclamation', 'Tờ trình đang xử lý: Quá hạn'],
+      proc_due: ['fa-bell', 'Tờ trình đang xử lý: Cảnh báo đến hạn'],
+      followup: ['fa-eye', 'Tra cứu: Cần theo dõi'],
+      completed: ['fa-circle-check', 'Tra cứu: Đã hoàn thành'],
+      overdue: ['fa-triangle-exclamation', 'Tra cứu: Quá hạn'],
+      search: ['fa-magnifying-glass', 'Kết quả tìm kiếm']
+    };
+    let sidebarOpen = localStorage.getItem('app_sidebar_open') === null ? !isMobileMode : localStorage.getItem('app_sidebar_open') === 'true';
+
+    function applySidebarState() {
+      document.getElementById('doc-sidebar').classList.toggle('hidden', !sidebarOpen);
+      document.getElementById('doc-sidebar-rail').classList.toggle('hidden', sidebarOpen);
+    }
+
+    window.toggleSidebar = function() {
+      sidebarOpen = !sidebarOpen;
+      localStorage.setItem('app_sidebar_open', String(sidebarOpen));
+      applySidebarState();
+    };
+
+    window.toggleLookupMenu = function() {
+      lookupOpen = !lookupOpen;
+      updateDocPaneUI();
+    };
+
+    function setPaneCount(n) {
+      const el = document.getElementById('doc-pane-count');
+      if (el) el.innerText = n === null ? '' : `${n} tờ trình`;
+    }
+
+    function updateDocPaneUI() {
+      const meta = PANE_META[docPane];
+      document.getElementById('pane-create').classList.toggle('hidden', docPane !== 'create');
+      document.getElementById('pane-search').classList.toggle('hidden', docPane !== 'search');
+      document.getElementById('pane-report').classList.toggle('hidden', docPane !== 'report');
+      document.getElementById('pane-table').classList.toggle('hidden', !meta);
+      if (meta) {
+        document.getElementById('doc-pane-icon').className = `fa-solid ${meta[0]} text-blue-700`;
+        document.getElementById('doc-pane-title').innerText = meta[1];
+      }
+      document.querySelectorAll('#doc-sidebar [data-pane]').forEach(b => b.classList.toggle('active', b.dataset.pane === docPane));
+      const inLookup = ['followup', 'completed', 'overdue'].includes(docPane);
+      if (inLookup) lookupOpen = true;
+      document.getElementById('menu-lookup-sub').classList.toggle('hidden', !lookupOpen);
+      document.getElementById('menu-lookup-chevron').classList.toggle('open', lookupOpen);
+      document.getElementById('menu-lookup-btn').classList.toggle('parent-active', inLookup);
+      document.getElementById('menu-processing-btn').classList.toggle('parent-active', docPane === 'proc_overdue' || docPane === 'proc_due');
+    }
+
+    window.selectDocPane = function(key) {
+      if (key === 'create' && isViewerOnly()) return;
+      docPane = key;
+      if (PANE_FILTER[key]) currentFilter = PANE_FILTER[key];
+      refreshSortOrder();
+      updateDocPaneUI();
+      if (key === 'create') {
+        renderTodayDocs();
+        setTimeout(() => document.getElementById('input-doc-number')?.focus(), 50);
+      } else if (key === 'report') {
+        renderReportColumnPicker(); renderReportStatusList(); renderReportUnitList(); updateReportFilterVisibility();
+      } else renderTable();
+      if (isMobileMode && sidebarOpen) { sidebarOpen = false; applySidebarState(); }
+    };
+
+    function applyDocMenuRole(isViewer) {
+      document.querySelector('#doc-sidebar [data-pane="create"]')?.classList.toggle('hidden', isViewer);
+      searchCriteria = null;
+      selectDocPane('processing');
+    }
+
+    window.applySearch = function(e) {
+      if (e) e.preventDefault();
+      const val = (id) => document.getElementById(id).value.trim();
+      const from = val('srch-from'), to = val('srch-to');
+      const tFrom = from ? parseToTimestamp(parseDateTimeInput(from)) : null;
+      const tTo = to ? parseToTimestamp(parseDateTimeInput(to)) : null;
+      if (from && tFrom === null) return showToast('Ngày bắt đầu không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
+      if (to && tTo === null) return showToast('Ngày kết thúc không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
+      if (tFrom !== null && tTo !== null && tTo < tFrom) return showToast('"Đến ngày" phải sau hoặc bằng "Từ ngày"!', 'warning');
+      searchCriteria = {
+        unit: val('srch-unit'),
+        docNum: val('srch-docnum').toLowerCase(),
+        content: val('srch-content').toLowerCase(),
+        from: tFrom,
+        to: tTo !== null ? tTo + 86399999 : null
+      };
+      refreshSortOrder();
+      renderTable();
+    };
+
+    window.resetSearch = function() {
+      ['srch-unit', 'srch-docnum', 'srch-from', 'srch-to', 'srch-content'].forEach(id => { document.getElementById(id).value = ''; });
+      searchCriteria = null;
+      refreshSortOrder();
+      renderTable();
+    };
+
+    applySidebarState();
+    updateDocPaneUI();
+
     window.switchMainTab = function(tab) {
       if (tab !== 'schedule') exitScheduleFullscreen();
-      ['dashboard', 'data', 'report', 'schedule'].forEach(t => {
+      ['dashboard', 'data', 'schedule'].forEach(t => {
         document.getElementById(`main-tab-${t}`).className = `py-2.5 px-3 text-sm border-b-4 ${t === tab ? 'border-blue-700 text-blue-900 font-extrabold bg-white/80' : 'border-transparent text-slate-700 font-bold hover:text-blue-900 hover:bg-white/50'} rounded-t-lg flex items-center gap-2 whitespace-nowrap transition`;
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
       if (tab === 'dashboard') renderDashboard();
-      else if (tab === 'report') { renderReportColumnPicker(); renderReportStatusList(); renderReportUnitList(); updateReportFilterVisibility(); }
       else if (tab === 'schedule') { startScheduleListener(); renderSchedule(); }
-      else renderTable();
+      else { updateDocPaneUI(); renderTable(); }
     };
 
     applyDeviceLayoutMode();
@@ -5275,47 +6111,251 @@
       }
     });
 
-    // ----- CHÚ THÍCH NHẬP LIỆU (desktop: di chuột; mobile: chọn vào ô) -----
-    function showFieldHint(el) {
-      const tip = document.getElementById('field-hint-tip');
-      if (!tip || !el?.dataset.hint) return;
-      tip.textContent = el.dataset.hint;
-      tip.classList.remove('hidden');
-      const r = el.getBoundingClientRect();
-      let top = r.bottom + 6;
-      if (top + tip.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - tip.offsetHeight - 6);
-      tip.style.top = top + 'px';
-      tip.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    // ----- BỘ CHỌN NGÀY / GIỜ DẠNG LỊCH (dùng chung cho mọi ô thời gian) -----
+    const dtp = { el: null, id: '', fid: '', type: '', vy: 0, vm: 1, sy: 0, sm: 1, sd: 1, hh: 0, mm: 0 };
+    const dtpPop = document.getElementById('dtp-popup');
+    const dtp2 = (n) => String(n).padStart(2, '0');
+    const DTP_DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const PICKER_STATIC = {
+      'input-doc-date': 'date', 'input-receive-date': 'datetime', 'input-deadline': 'datetime',
+      'report-from-date': 'date', 'report-to-date': 'date', 'schedule-jump-date': 'date',
+      'srch-from': 'date', 'srch-to': 'date', 'sched-date': 'date', 'sched-enddate': 'date', 'sched-start': 'time', 'sched-end': 'time'
+    };
+
+    function pickerTypeOf(el) {
+      if (!el || el.tagName !== 'INPUT' || el.type !== 'text') return '';
+      if (el.dataset.picker) return el.dataset.picker;
+      const id = el.id || '';
+      if (PICKER_STATIC[id]) return PICKER_STATIC[id];
+      if (/^edit-(rec|sub|app|ret)-/.test(id) || id.startsWith('edit-deadline-')) return 'datetime';
+      if (id.startsWith('edit-docdate-')) return 'date';
+      if (/:(receiveDate|submitDate|approveDate|returnDate)$/.test(el.dataset.fid || '')) return 'datetime';
+      if (el.classList.contains('transfer-time-input')) return 'datetime';
+      return '';
     }
 
+    function parsePickerValue(raw, type, isDeadline) {
+      const t = String(raw || '').trim();
+      const now = new Date();
+      const out = { y: now.getFullYear(), mo: now.getMonth() + 1, d: now.getDate(), hh: isDeadline && !t ? 23 : now.getHours(), mm: isDeadline && !t ? 59 : now.getMinutes() };
+      let m;
+      if (type !== 'time') {
+        m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) || t.match(/^(\d{2})(\d{2})(\d{4})(?:\d{4})?$/);
+        if (m) {
+          const x = new Date(+m[3], +m[2] - 1, +m[1]);
+          if (x.getFullYear() === +m[3] && x.getMonth() === +m[2] - 1 && x.getDate() === +m[1]) { out.d = +m[1]; out.mo = +m[2]; out.y = +m[3]; }
+        }
+      }
+      if (type !== 'date') {
+        m = t.match(/(\d{1,2}):(\d{2})/) || t.match(/^(\d{2})(\d{2})$/) || t.match(/^\d{8}(\d{2})(\d{2})$/);
+        if (m && +m[1] <= 23 && +m[2] <= 59) { out.hh = +m[1]; out.mm = +m[2]; }
+      }
+      return out;
+    }
+
+    function renderDateTimePicker() {
+      const showDate = dtp.type !== 'time', showTime = dtp.type !== 'date';
+      const now = new Date();
+      const title = dtp.type === 'date' ? 'Chọn ngày' : (dtp.type === 'time' ? 'Chọn giờ' : 'Chọn ngày giờ');
+      const btn = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition';
+      const sel = 'px-1.5 py-1 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600';
+      let html = `<div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold text-slate-900 uppercase"><i class="fa-regular fa-calendar-days text-blue-700 mr-1"></i>${title}</span><button type="button" data-act="close" class="w-6 h-6 rounded hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition" title="Đóng"><i class="fa-solid fa-xmark"></i></button></div>`;
+      if (showDate) {
+        const yMin = Math.min(now.getFullYear() - 10, dtp.vy), yMax = Math.max(now.getFullYear() + 10, dtp.vy);
+        let years = '';
+        for (let y = yMin; y <= yMax; y++) years += `<option value="${y}" ${y === dtp.vy ? 'selected' : ''}>${y}</option>`;
+        const months = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === dtp.vm ? 'selected' : ''}>Tháng ${i + 1}</option>`).join('');
+        const offset = (new Date(dtp.vy, dtp.vm - 1, 1).getDay() + 6) % 7;
+        let cells = '';
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(dtp.vy, dtp.vm - 1, 1 - offset + i);
+          const inMonth = d.getMonth() === dtp.vm - 1;
+          const isSel = d.getFullYear() === dtp.sy && d.getMonth() + 1 === dtp.sm && d.getDate() === dtp.sd;
+          const isToday = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+          const cls = isSel ? 'bg-blue-700 text-white font-extrabold'
+            : (isToday ? 'border-2 border-amber-500 font-extrabold text-slate-900 hover:bg-amber-50'
+              : `${inMonth ? (d.getDay() === 0 ? 'text-rose-600' : 'text-slate-800') : 'text-slate-300'} hover:bg-blue-50`);
+          cells += `<button type="button" data-act="day" data-y="${d.getFullYear()}" data-m="${d.getMonth() + 1}" data-d="${d.getDate()}" class="h-8 rounded-lg text-xs font-semibold transition ${cls}">${d.getDate()}</button>`;
+        }
+        html += `<div class="flex items-center gap-1 mb-2">
+            <button type="button" data-act="prev" class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Tháng trước"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+            <select data-sel="month" class="${sel} flex-1 min-w-0">${months}</select>
+            <select data-sel="year" class="${sel} w-20">${years}</select>
+            <button type="button" data-act="next" class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Tháng sau"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 text-center text-[11px] font-bold text-slate-500 mb-1">${DTP_DOW.map(w => `<div>${w}</div>`).join('')}</div>
+          <div class="grid grid-cols-7 gap-0.5">${cells}</div>`;
+      }
+      if (showTime) {
+        const opt = (max, cur) => Array.from({ length: max }, (_, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${dtp2(i)}</option>`).join('');
+        html += `<div class="flex items-center justify-center gap-2 ${showDate ? 'mt-2 pt-2 border-t border-slate-200' : ''}">
+          <i class="fa-regular fa-clock text-slate-500"></i>
+          <select data-sel="hh" class="${sel} w-16">${opt(24, dtp.hh)}</select><b>:</b><select data-sel="mm" class="${sel} w-16">${opt(60, dtp.mm)}</select>
+        </div>`;
+      }
+      html += `<div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-200">
+          <button type="button" data-act="clear" class="${btn} bg-slate-100 hover:bg-slate-200 text-slate-700">Xóa</button>
+          <button type="button" data-act="now" class="${btn} bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300">${dtp.type === 'date' ? 'Hôm nay' : 'Bây giờ'}</button>
+          ${dtp.type === 'date' ? '' : `<button type="button" data-act="apply" class="${btn} bg-blue-700 hover:bg-blue-800 text-white">Chọn</button>`}
+        </div>`;
+      if (dtp.el && dtp.el.getAttribute('inputmode') === 'none') {
+        html += `<button type="button" data-act="kb" class="mt-2 w-full ${btn} bg-white hover:bg-slate-100 text-blue-800 border border-blue-300"><i class="fa-regular fa-keyboard mr-1"></i> Nhập bằng bàn phím</button>`;
+      }
+      dtpPop.innerHTML = html;
+    }
+
+    function positionDateTimePicker() {
+      if (!dtp.el || dtpPop.classList.contains('hidden')) return;
+      const r = dtp.el.getBoundingClientRect();
+      const w = dtpPop.offsetWidth, h = dtpPop.offsetHeight;
+      let top = r.bottom + 4;
+      if (top + h > window.innerHeight - 8) top = r.top - h - 4;
+      if (top < 8) top = Math.max(8, window.innerHeight - h - 8);
+      dtpPop.style.top = top + 'px';
+      dtpPop.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8)) + 'px';
+    }
+
+    function openDateTimePicker(el, type) {
+      const v = parsePickerValue(el.value, type, /deadline/.test(el.id || ''));
+      Object.assign(dtp, { el, id: el.id || '', fid: el.dataset.fid || '', type, sy: v.y, sm: v.mo, sd: v.d, vy: v.y, vm: v.mo, hh: v.hh, mm: v.mm });
+      hideFieldHint();
+      renderDateTimePicker();
+      dtpPop.classList.remove('hidden');
+      positionDateTimePicker();
+    }
+
+    function closeDateTimePicker() {
+      dtp.el = null;
+      dtpPop.classList.add('hidden');
+    }
+
+    // Bảng dữ liệu được vẽ lại khi có thay đổi: gắn lại bộ chọn vào ô mới (nếu còn), nếu không thì đóng
+    function refreshPickerAnchor() {
+      if (!dtp.el) return;
+      if (!dtp.el.isConnected) {
+        const found = dtp.id ? document.getElementById(dtp.id) : (dtp.fid ? document.querySelector(`[data-fid="${dtp.fid}"]`) : null);
+        if (!found || found.disabled) return closeDateTimePicker();
+        dtp.el = found;
+      }
+      positionDateTimePicker();
+    }
+
+    function applyDateTimePicker() {
+      const el = dtp.el;
+      if (!el) return;
+      const d = `${dtp2(dtp.sd)}/${dtp2(dtp.sm)}/${dtp.sy}`, t = `${dtp2(dtp.hh)}:${dtp2(dtp.mm)}`;
+      const val = dtp.type === 'date' ? d : (dtp.type === 'time' ? t : `${d} ${t}`);
+      closeDateTimePicker();
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    dtpPop.addEventListener('mousedown', (e) => { if (!e.target.closest('select')) e.preventDefault(); });
+    dtpPop.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b || !dtp.el) return;
+      const act = b.dataset.act;
+      if (act === 'prev' || act === 'next') {
+        const d = new Date(dtp.vy, dtp.vm - 1 + (act === 'next' ? 1 : -1), 1);
+        dtp.vy = d.getFullYear(); dtp.vm = d.getMonth() + 1;
+        renderDateTimePicker();
+      } else if (act === 'day') {
+        dtp.sy = +b.dataset.y; dtp.sm = +b.dataset.m; dtp.sd = +b.dataset.d;
+        dtp.vy = dtp.sy; dtp.vm = dtp.sm;
+        if (dtp.type === 'date') return applyDateTimePicker();
+        renderDateTimePicker();
+        positionDateTimePicker();
+      } else if (act === 'now') {
+        const n = new Date();
+        Object.assign(dtp, { sy: n.getFullYear(), sm: n.getMonth() + 1, sd: n.getDate(), hh: n.getHours(), mm: n.getMinutes() });
+        applyDateTimePicker();
+      } else if (act === 'apply') {
+        applyDateTimePicker();
+      } else if (act === 'clear') {
+        const el = dtp.el;
+        closeDateTimePicker();
+        el.value = '';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (act === 'kb') {
+        const el = dtp.el;
+        closeDateTimePicker();
+        el.dataset.kb = '1';
+        el.removeAttribute('inputmode');
+        el.blur();
+        el.focus();
+      } else if (act === 'close') {
+        closeDateTimePicker();
+      }
+    });
+    dtpPop.addEventListener('change', (e) => {
+      const k = e.target.dataset.sel;
+      if (!k || !dtp.el) return;
+      const v = Number(e.target.value);
+      if (k === 'month') { dtp.vm = v; renderDateTimePicker(); }
+      else if (k === 'year') { dtp.vy = v; renderDateTimePicker(); }
+      else if (k === 'hh') dtp.hh = v;
+      else if (k === 'mm') dtp.mm = v;
+    });
+
+    // Chỉ mở bảng chọn khi bấm vào biểu tượng lịch ở cuối ô (bắt ở pha capture vì nhiều ô nằm trong thẻ chặn sự kiện nổi bọt)
+    const DTP_ICON_ZONE = 24;
+    function markPickerInputs(root) {
+      if (!root || root.nodeType !== 1) return;
+      const mark = (el) => {
+        const t = pickerTypeOf(el);
+        if (!t) return;
+        el.classList.add('dt-input');
+        el.classList.toggle('dt-time', t === 'time');
+      };
+      if (root.matches?.('input')) mark(root);
+      root.querySelectorAll?.('input').forEach(mark);
+    }
+    markPickerInputs(document.body);
+    new MutationObserver((muts) => muts.forEach(m => m.addedNodes.forEach(markPickerInputs))).observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest?.('input');
+      const type = pickerTypeOf(el);
+      if (!type || el.disabled || el.readOnly) return;
+      if (e.clientX < el.getBoundingClientRect().right - DTP_ICON_ZONE) return;
+      if (dtp.el === el && !dtpPop.classList.contains('hidden')) return closeDateTimePicker();
+      openDateTimePicker(el, type);
+    }, true);
+    document.addEventListener('mousemove', (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLInputElement) || !el.classList.contains('dt-input')) return;
+      el.style.cursor = e.clientX >= el.getBoundingClientRect().right - DTP_ICON_ZONE ? 'pointer' : '';
+    }, true);
+    document.addEventListener('mousedown', (e) => {
+      if (!dtp.el || dtpPop.contains(e.target) || e.target === dtp.el) return;
+      closeDateTimePicker();
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (!dtp.el) return;
+      if (e.key === 'Escape') { e.stopPropagation(); closeDateTimePicker(); }
+      else if ((e.key === 'Enter' || e.key === 'Tab') && e.target === dtp.el) closeDateTimePicker();
+    }, true);
+    window.addEventListener('scroll', (e) => { if (dtp.el && !dtpPop.contains(e.target)) positionDateTimePicker(); }, true);
+    window.addEventListener('resize', positionDateTimePicker);
+
+    // ----- TẮT GỢI Ý NỘI DUNG ĐÃ NHẬP CỦA TRÌNH DUYỆT (áp dụng cho cả ô được vẽ động) -----
+    function disableAutocomplete(root) {
+      if (!root || root.nodeType !== 1) return;
+      const apply = (el) => { if (el.getAttribute('autocomplete') !== 'new-password') el.setAttribute('autocomplete', 'off'); };
+      if (root.matches?.('input, textarea, select, form')) apply(root);
+      root.querySelectorAll?.('input, textarea, select, form').forEach(apply);
+    }
+    disableAutocomplete(document.body);
+    new MutationObserver((muts) => muts.forEach(m => m.addedNodes.forEach(disableAutocomplete))).observe(document.body, { childList: true, subtree: true });
+
+    // ----- CHÚ THÍCH NHẬP LIỆU (desktop: di chuột; mobile: chọn vào ô) -----
     function hideFieldHint() {
       document.getElementById('field-hint-tip')?.classList.add('hidden');
     }
 
-    Object.entries({
-      'input-doc-number': FIELD_HINTS.docNumber,
-      'input-doc-date': FIELD_HINTS.docDate,
-      'input-receive-date': FIELD_HINTS.receive,
-      'input-deadline': FIELD_HINTS.deadline,
-      'input-unit': FIELD_HINTS.unit,
-      'input-content': FIELD_HINTS.content
-    }).forEach(([id, hint]) => { document.getElementById(id).dataset.hint = hint; });
 
-    document.addEventListener('mouseover', (e) => {
-      if (isMobileMode) return;
-      const el = e.target.closest?.('[data-hint]');
-      if (el) showFieldHint(el);
-    });
-    document.addEventListener('mouseout', (e) => {
-      const el = e.target.closest?.('[data-hint]');
-      if (el && !el.contains(e.relatedTarget)) hideFieldHint();
-    });
-    document.addEventListener('focusin', (e) => {
-      if (!isMobileMode) return;
-      const el = e.target.closest?.('[data-hint]');
-      if (el) showFieldHint(el);
-    });
-    document.addEventListener('focusout', hideFieldHint);
     window.addEventListener('scroll', hideFieldHint, true);
 
     window.toggleAccountMenu = (e) => {
@@ -5326,18 +6366,6 @@
       if (!e.target.closest('#account-menu-btn')) document.getElementById('account-menu')?.classList.add('hidden');
     });
 
-    function applyInputFormState(open) {
-      document.getElementById('input-form').classList.toggle('hidden', !open);
-      document.getElementById('input-link-label').classList.toggle('hidden', !open);
-      document.getElementById('input-form-chevron').className = `fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'} text-blue-700 text-xs w-3`;
-      localStorage.setItem('app_input_form_open', String(open));
-    }
-    window.toggleInputForm = function() {
-      const open = document.getElementById('input-form').classList.contains('hidden');
-      applyInputFormState(open);
-      if (open) document.getElementById('input-doc-number').focus();
-    };
-    applyInputFormState(localStorage.getItem('app_input_form_open') === 'true');
 
     if (document.fonts?.ready) document.fonts.ready.then(() => applyTableSettings());
 
