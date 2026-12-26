@@ -155,6 +155,15 @@
     body.mobile-mode .popup-leader-cell { position: sticky; left: 0; z-index: 2; background: #ffffff; box-shadow: 2px 0 4px -2px rgba(15, 23, 42, .3); }
     body.mobile-mode .popup-owner-row > .popup-leader-cell { background: #eff6ff; }
 
+    /* ===== Danh sách thả xuống có ô tick ===== */
+    .dd { position: relative; }
+    .dd > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
+    .dd > summary::-webkit-details-marker { display: none; }
+    .dd > summary::after { content: '▾'; color: #1e3a8a; }
+    .dd[open] > summary { border-color: #1d4ed8; }
+    .dd-panel { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto; padding: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 24px rgba(15, 23, 42, .15); display: flex; flex-direction: column; gap: 6px; }
+    .dd-panel > * { flex-shrink: 0; }
+
     /* ===== Lịch công tác ===== */
     .sched-fullscreen { position: fixed; inset: 0; z-index: 55; overflow: auto; margin: 0 !important; padding: 12px !important; border-radius: 0 !important; border-width: 0 !important; background: #ffffff; }
     .sched-fullscreen #schedule-table { font-size: 15px; }
@@ -1339,9 +1348,9 @@
             <button type="button" data-pane="create" onclick="selectDocPane('create')" class="doc-menu-item"><i class="fa-solid fa-file-circle-plus menu-ico"></i><span>Tạo mới tờ trình</span></button>
             <button type="button" id="menu-lookup-btn" onclick="toggleLookupMenu()" class="doc-menu-item"><i class="fa-solid fa-folder-open menu-ico"></i><span>Tra cứu</span><i id="menu-lookup-chevron" class="fa-solid fa-chevron-right menu-chev"></i></button>
             <div id="menu-lookup-sub" class="hidden space-y-0.5">
-              <button type="button" data-pane="followup" onclick="selectDocPane('followup')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-eye menu-ico"></i><span>Cần theo dõi</span><span id="cnt-followup" class="menu-badge">0</span></button>
-              <button type="button" data-pane="completed" onclick="selectDocPane('completed')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-circle-check menu-ico"></i><span>Đã hoàn thành</span><span id="cnt-completed" class="menu-badge">0</span></button>
-              <button type="button" data-pane="overdue" onclick="selectDocPane('overdue')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-triangle-exclamation menu-ico"></i><span>Quá hạn</span><span id="cnt-overdue" class="menu-badge menu-badge-red">0</span></button>
+              <button type="button" data-pane="followup" onclick="selectDocPane('followup')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-eye menu-ico"></i><span>Cần theo dõi</span></button>
+              <button type="button" data-pane="completed" onclick="selectDocPane('completed')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-circle-check menu-ico"></i><span>Đã hoàn thành</span></button>
+              <button type="button" data-pane="overdue" onclick="selectDocPane('overdue')" class="doc-menu-item doc-menu-sub"><i class="fa-solid fa-triangle-exclamation menu-ico"></i><span>Quá hạn</span></button>
             </div>
             <button type="button" data-pane="search" onclick="selectDocPane('search')" class="doc-menu-item"><i class="fa-solid fa-magnifying-glass menu-ico"></i><span>Tìm kiếm</span></button>
             <button type="button" data-pane="report" onclick="selectDocPane('report')" class="doc-menu-item"><i class="fa-solid fa-file-lines menu-ico"></i><span>Báo cáo</span></button>
@@ -1444,7 +1453,13 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
                 <div class="lg:col-span-3">
                   <label class="block text-xs font-bold text-slate-800 mb-0.5">Đơn vị trình</label>
-                  <select id="srch-unit" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600"><option value="">-- Tất cả đơn vị --</option></select>
+                  <details class="dd" data-empty="Tất cả đơn vị">
+                    <summary></summary>
+                    <div class="dd-panel">
+                      <button type="button" onclick="reportSelectAll('srch-unit-cb', false); updateSearchBtn()" class="text-[11px] font-bold text-rose-700 hover:underline">Bỏ chọn</button>
+                      <div id="srch-unit-list" class="space-y-1"></div>
+                    </div>
+                  </details>
                 </div>
                 <div class="lg:col-span-3">
                   <label class="block text-xs font-bold text-slate-800 mb-0.5">Số tờ trình</label>
@@ -1467,8 +1482,8 @@
           </div>
 
           <div id="pane-report" class="hidden">
-            <div class="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
-              <div class="px-4 py-3 bg-blue-950 text-white flex items-center gap-3">
+            <div class="bg-white rounded-xl border border-slate-300 shadow-xs">
+              <div class="px-4 py-3 rounded-t-xl bg-blue-950 text-white flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-column text-amber-300"></i></div>
                 <div>
                   <h3 class="text-sm font-extrabold uppercase tracking-wide">Báo cáo thống kê tờ trình</h3>
@@ -1494,25 +1509,31 @@
                       </div>
                       <p class="text-[11px] text-slate-500">Tối đa 366 ngày. Để trống sẽ lấy tháng hiện hành.</p>
                     </div>
-                    <div id="report-unit-box" class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-700 uppercase">Đơn vị trình</span>
-                        <span class="space-x-2 text-[11px] font-bold">
-                          <button type="button" onclick="reportSelectAll('rep-unit-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                          <button type="button" onclick="reportSelectAll('rep-unit-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-                        </span>
-                      </div>
-                      <div id="report-unit-list" class="mt-1.5 max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border border-slate-200 rounded-lg bg-white"></div>
+                    <div id="report-unit-box" class="lg:col-span-4">
+                      <span class="block text-xs font-bold text-slate-800 mb-0.5">Đơn vị trình</span>
+                      <details class="dd">
+                        <summary></summary>
+                        <div class="dd-panel">
+                          <div class="flex gap-3 text-[11px] font-bold">
+                            <button type="button" onclick="reportSelectAll('rep-unit-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                            <button type="button" onclick="reportSelectAll('rep-unit-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                          </div>
+                          <div id="report-unit-list" class="space-y-1"></div>
+                        </div>
+                      </details>
                     </div>
-                    <div id="report-status-box" class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60">
-                      <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-700 uppercase">Trạng thái</span>
-                        <span class="space-x-2 text-[11px] font-bold">
-                          <button type="button" onclick="reportSelectAll('rep-status-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                          <button type="button" onclick="reportSelectAll('rep-status-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-                        </span>
-                      </div>
-                      <div id="report-status-list" class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 p-2 border border-slate-200 rounded-lg bg-white"></div>
+                    <div id="report-status-box" class="lg:col-span-4">
+                      <span class="block text-xs font-bold text-slate-800 mb-0.5">Trạng thái</span>
+                      <details class="dd">
+                        <summary></summary>
+                        <div class="dd-panel">
+                          <div class="flex gap-3 text-[11px] font-bold">
+                            <button type="button" onclick="reportSelectAll('rep-status-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                            <button type="button" onclick="reportSelectAll('rep-status-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                          </div>
+                          <div id="report-status-list" class="space-y-1"></div>
+                        </div>
+                      </details>
                     </div>
                   </div>
                 </section>
@@ -1520,12 +1541,18 @@
                 <section class="space-y-2">
                   <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center justify-between gap-2">
                     <span class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] flex items-center justify-center">2</span> Cột hiển thị trong báo cáo</span>
-                    <span class="space-x-2 text-[11px] font-bold normal-case">
-                      <button type="button" onclick="reportSelectAll('rep-col-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
-                      <button type="button" onclick="reportSelectAll('rep-col-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
-                    </span>
-                  </h4>
-                  <div id="report-col-picker" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5"></div>
+                    </h4>
+                  <details class="dd max-w-md">
+                    <summary></summary>
+                    <div class="dd-panel">
+                      <div class="flex gap-3 text-[11px] font-bold">
+                        <button type="button" onclick="reportSelectAll('rep-col-cb', true)" class="text-blue-700 hover:underline">Chọn tất cả</button>
+                        <button type="button" onclick="reportSelectAll('rep-col-cb', false)" class="text-rose-700 hover:underline">Bỏ chọn</button>
+                      </div>
+                      <p class="text-[11px] text-slate-500">Dùng ▲ ▼ để đổi thứ tự cột trong báo cáo (trên xuống = trái sang phải).</p>
+                      <div id="report-col-picker" class="space-y-1"></div>
+                    </div>
+                  </details>
                   <div id="report-opinion-box" class="hidden mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-800 p-2 border-2 border-slate-200 rounded-lg bg-slate-50">
                     <span class="font-extrabold uppercase text-slate-700">Ý kiến chỉ đạo hiển thị:</span>
                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rep-opinion-mode" value="mine" checked class="accent-blue-700"> Của lãnh đạo mình phụ trách</label>
@@ -1581,7 +1608,7 @@
           <div id="pane-table" class="space-y-2">
             <div class="flex items-center justify-between bg-[#ffffff] px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs">
               <h3 class="text-sm font-extrabold text-blue-950 flex items-center gap-2"><i id="doc-pane-icon" class="fa-solid fa-hourglass-half text-blue-700"></i><span id="doc-pane-title">Tờ trình đang xử lý</span></h3>
-              <select id="lookup-month" onchange="changeLookupMonth(this.value)" title="Tháng nhận tờ trình" class="hidden ml-auto mr-2 px-2 py-1 bg-white border text-xs font-semibold"></select>
+              <input type="text" id="lookup-month" onchange="changeLookupMonth(this.value)" title="Tháng nhận tờ trình (mm/yyyy)" aria-label="Tháng nhận tờ trình" class="hidden ml-auto mr-2 w-28 px-2 py-1 bg-white border text-xs font-semibold">
               <span id="doc-pane-count" class="text-xs font-bold text-slate-500"></span>
             </div>
             <!-- BẢNG DỮ LIỆU CHÍNH -->
@@ -1964,8 +1991,9 @@
     const lockBound = () => isDataLockActive() ? dataLockTs + 1 : 0;
     const thisYear = () => new Date().getFullYear();
     const recTsOf = (d) => parseToTimestamp(d.receiveDate) || d.createdAt || 0;
-    let lookupMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-    const inLookupMonth = (d) => { const x = new Date(recTsOf(d)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}` === lookupMonth; };
+    let lookupFrom = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+    let lookupTo = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).getTime() - 1;
+    const inLookupRange = (d) => { const t = recTsOf(d); return t >= lookupFrom && t <= lookupTo; };
 
     // Trường phụ để truy vấn: còn mở (đang xử lý / theo dõi), mốc nhận, ngày tờ trình
     function deriveMeta(d) {
@@ -2042,21 +2070,31 @@
       listenDocs('active');
       if (docIndexed) {
         listenDocs('year', { field: 'recTs', from: Math.max(new Date(thisYear(), 0, 1).getTime(), lockBound()), to: 8e15 });
-        loadLookupMonth();
+        loadLookupRange();
       }
     }
 
-    function loadLookupMonth() {
-      const [y, m] = lookupMonth.split('-').map(Number);
-      stopDocs('month');
-      if (!docIndexed || y === thisYear()) return rebuildDocs();
-      const from = Math.max(new Date(y, m - 1, 1).getTime(), lockBound()), to = new Date(y, m, 1).getTime() - 1;
-      if (from <= to) listenDocs('month', { field: 'recTs', from, to }); else rebuildDocs();
+    // Năm hiện hành đã được tải sẵn; chỉ tải thêm phần thuộc các năm trước
+    function loadLookupRange() {
+      stopDocs('lookup');
+      const yearStart = new Date(thisYear(), 0, 1).getTime();
+      const from = Math.max(lookupFrom, lockBound()), to = Math.min(lookupTo, yearStart - 1);
+      if (!docIndexed || from > to) return rebuildDocs();
+      listenDocs('lookup', { field: 'recTs', from, to });
+    }
+    function showLookupMonth() {
+      document.getElementById('lookup-month').value = formatDateTimeLabel(lookupFrom).slice(3, 10);
     }
     window.changeLookupMonth = function(v) {
-      if (!v) return;
-      lookupMonth = v; tablePage = 1;
-      loadLookupMonth(); updateFilterCounts(); renderTable();
+      const m = String(v).trim().match(/^(\d{1,2})\/?(\d{4})$/);
+      if (!m || +m[1] < 1 || +m[1] > 12) {
+        showToast('Tháng không hợp lệ. Nhập theo dạng mm/yyyy.', 'warning');
+        return showLookupMonth();
+      }
+      lookupFrom = new Date(+m[2], +m[1] - 1, 1).getTime();
+      lookupTo = new Date(+m[2], +m[1], 1).getTime() - 1;
+      tablePage = 1;
+      showLookupMonth(); loadLookupRange(); updateFilterCounts(); renderTable();
     };
 
     // Tìm kiếm / Báo cáo: tải theo khoảng ngày tờ trình, bỏ trống thì lấy năm hiện hành
@@ -4093,12 +4131,11 @@
       }
 
       const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])].filter(u => !isGuestUser() || currentAllowedUnits.includes(u));
-      const unitOpts = `<option value="">-- Tất cả đơn vị --</option>` + allUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-      const srchUnit = document.getElementById('srch-unit');
-      const prevUnit = srchUnit.value;
-      srchUnit.innerHTML = unitOpts;
-      srchUnit.value = prevUnit;
+      const picked = new Set(checkedValues('srch-unit-cb'));
+      document.getElementById('srch-unit-list').innerHTML = allUnits.map(u => `
+        <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" class="srch-unit-cb w-3.5 h-3.5 accent-blue-700" value="${escapeHtml(u)}" ${picked.has(u) ? 'checked' : ''}> ${escapeHtml(u)}</label>`).join('');
       renderReportUnitList();
+      updateDropdownLabels();
     }
 
     // =========================================================================
@@ -4914,12 +4951,12 @@
       tbody.innerHTML = list.length ? list.map((d, i) => `
         <tr class="hover:bg-amber-50/60 cursor-pointer" ondblclick="handleRowDoubleClick('${escapeHtml(d.id)}')" title="Nháy đúp chuột để xem chi tiết luồng xử lý">
           <td class="p-2 text-center font-bold text-slate-600">${i + 1}</td>
+          <td class="p-2 font-bold text-slate-900">${escapeHtml(d.unit || '--')}</td>
           <td class="p-2 text-center font-semibold text-blue-900">${escapeHtml(d.docNumber || '--')}</td>
           <td class="p-2 text-center font-semibold text-slate-800">${escapeHtml(d.docDate || '--')}</td>
+          <td class="p-2 text-slate-800 whitespace-pre-line leading-snug">${escapeHtml(d.content || '--')}</td>
           <td class="p-2 text-center">${renderDateTimeTwoLines(d.receiveDate)}</td>
           <td class="p-2 text-center">${renderDateTimeTwoLines(d.deadline)}</td>
-          <td class="p-2 font-bold text-slate-900">${escapeHtml(d.unit || '--')}</td>
-          <td class="p-2 text-slate-800 whitespace-pre-line leading-snug">${escapeHtml(d.content || '--')}</td>
         </tr>`).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Hôm nay chưa tạo tờ trình nào.</td></tr>';
     }
 
@@ -4938,11 +4975,11 @@
       let cntAll = data.length, cntProc = 0, cntFollow = 0, cntComp = 0, cntOver = 0, cntPO = 0, cntPD = 0;
 
       data.forEach(item => {
-        if (getOverdueForItem(item) && inLookupMonth(item)) cntOver++;
+        if (getOverdueForItem(item) && inLookupRange(item)) cntOver++;
         const p = isSecretary ? getItemPerspective(item, currentUserId) : { returnDate: item.returnDate, needFollowup: item.needFollowup };
         const hasRet = p.returnDate && String(p.returnDate).trim() !== '';
         if (hasRet && p.needFollowup) cntFollow++;
-        else if (hasRet) { if (inLookupMonth(item)) cntComp++; }
+        else if (hasRet) { if (inLookupRange(item)) cntComp++; }
         else {
           cntProc++;
           const pp = isSecretary ? p : getItemPerspective(item, item.createdBy);
@@ -4965,7 +5002,7 @@
       const inRetention = !!statusRetentionMap[item.id];
 
       if (!inRetention) {
-        if ((currentFilter === 'completed' || currentFilter === 'overdue') && !inLookupMonth(item)) return false;
+        if ((currentFilter === 'completed' || currentFilter === 'overdue') && !inLookupRange(item)) return false;
         if (currentFilter === 'processing' && hasRet) return false;
         if (currentFilter === 'followup' && (!hasRet || !perspective.needFollowup)) return false;
         if (currentFilter === 'completed' && (!hasRet || perspective.needFollowup)) return false;
@@ -4977,7 +5014,7 @@
       if (docPane === 'search') {
         const c = searchCriteria;
         if (!c) return false;
-        if (c.unit && item.unit !== c.unit) return false;
+        if (c.units.length && !c.units.includes(item.unit)) return false;
         if (c.docNum && !String(item.docNumber || '').toLowerCase().includes(c.docNum)) return false;
         if (c.content && !String(item.content || '').toLowerCase().includes(c.content)) return false;
         if (c.from !== null || c.to !== null) {
@@ -5383,6 +5420,28 @@
     window.reportSelectAll = (cls, checked) => {
       document.querySelectorAll('.' + cls).forEach(cb => { cb.checked = checked; });
       if (cls === 'rep-col-cb') updateReportFilterVisibility();
+      updateDropdownLabels();
+    };
+
+    const checkedValues = (cls) => [...document.querySelectorAll(`.${cls}:checked`)].map(cb => cb.value);
+    function updateDropdownLabels() {
+      document.querySelectorAll('details.dd').forEach(d => {
+        const all = d.querySelectorAll('input[type="checkbox"]');
+        const on = [...all].filter(cb => cb.checked);
+        d.querySelector('summary').textContent = d.dataset.empty
+          ? (!on.length ? d.dataset.empty : (on.length === 1 ? on[0].value : `Đã chọn ${on.length}`))
+          : (!on.length ? 'Chưa chọn' : (on.length === all.length ? `Tất cả (${all.length})` : `Đã chọn ${on.length}/${all.length}`));
+      });
+    }
+    document.addEventListener('change', (e) => { if (e.target.closest?.('details.dd')) updateDropdownLabels(); });
+    document.addEventListener('click', (e) => document.querySelectorAll('details.dd[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+
+    window.moveReportColumn = function(btn, dir) {
+      const row = btn.closest('[data-col]');
+      const other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!other) return;
+      if (dir < 0) other.before(row); else other.after(row);
+      try { localStorage.setItem('app_report_order', JSON.stringify([...row.parentElement.children].map(r => r.dataset.col))); } catch (err) {}
     };
 
     // Lọc đơn vị / trạng thái / chọn ý kiến chỉ đạo chỉ hiện khi tích cột tương ứng
@@ -5399,6 +5458,9 @@
       REPORT_COLS.forEach(c => { const cb = document.getElementById(`rep-col-${c.key}`); if (cb) cb.checked = c.def; });
       const mine = document.querySelector('input[name="rep-opinion-mode"][value="mine"]');
       if (mine) mine.checked = true;
+      try { localStorage.removeItem('app_report_order'); localStorage.removeItem('app_report_cols'); } catch (err) {}
+      delete document.getElementById('report-col-picker').dataset.ready;
+      renderReportColumnPicker();
       reportSortField = null; reportSortOrder = 'asc'; lastFilteredReportData = [];
       document.getElementById('report-result').classList.add('hidden');
       document.getElementById('report-empty-hint').classList.remove('hidden');
@@ -5408,13 +5470,20 @@
     function renderReportColumnPicker() {
       const box = document.getElementById('report-col-picker');
       if (!box || box.dataset.ready) return;
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem('app_report_cols') || 'null'); } catch (err) {}
-      box.innerHTML = REPORT_COLS.map(c => `
-        <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-amber-50/60 text-xs font-semibold text-slate-800 cursor-pointer">
-          <input type="checkbox" id="rep-col-${c.key}" onchange="updateReportFilterVisibility()" class="rep-col-cb w-3.5 h-3.5 accent-blue-700" ${(Array.isArray(saved) ? saved.includes(c.key) : c.def) ? 'checked' : ''}> ${esc(c.label)}
-        </label>`).join('');
+      let saved = null, order = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('app_report_cols') || 'null');
+        order = JSON.parse(localStorage.getItem('app_report_order') || '[]');
+      } catch (err) {}
+      const rank = (c) => { const i = order.indexOf(c.key); return i < 0 ? 999 : i; };
+      const move = (dir, icon, label) => `<button type="button" onclick="moveReportColumn(this, ${dir})" class="w-7 h-6 rounded border border-slate-300 hover:bg-slate-100 text-[10px]" title="${label}" aria-label="${label}">${icon}</button>`;
+      box.innerHTML = [...REPORT_COLS].sort((a, b) => rank(a) - rank(b)).map(c => `
+        <div data-col="${c.key}" class="flex items-center gap-1">
+          <label class="flex-1 flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" id="rep-col-${c.key}" onchange="updateReportFilterVisibility()" class="rep-col-cb w-3.5 h-3.5 accent-blue-700" ${(Array.isArray(saved) ? saved.includes(c.key) : c.def) ? 'checked' : ''}> ${esc(c.label)}</label>
+          ${move(-1, '▲', 'Đưa lên')}${move(1, '▼', 'Đưa xuống')}
+        </div>`).join('');
       box.dataset.ready = '1';
+      updateDropdownLabels();
     }
 
     function renderReportStatusList() {
@@ -5445,7 +5514,7 @@
       if (tFrom !== null && tToRaw !== null && tToRaw < tFrom) return showToast('"Đến ngày" phải sau hoặc bằng "Từ ngày"!', 'warning');
       const tTo = tToRaw !== null ? tToRaw + 86399999 : null;
       const dateFilterOn = tFrom !== null || tTo !== null;
-      const cols = REPORT_COLS.filter(c => document.getElementById(`rep-col-${c.key}`)?.checked);
+      const cols = [...document.querySelectorAll('#report-col-picker .rep-col-cb:checked')].map(cb => REPORT_COLS.find(c => `rep-col-${c.key}` === cb.id));
       if (!cols.length) return showToast('Vui lòng chọn ít nhất 1 cột hiển thị!', 'warning');
       try { localStorage.setItem('app_report_cols', JSON.stringify(cols.map(c => c.key))); } catch (err) {}
       const unitSet = new Set([...document.querySelectorAll('.rep-unit-cb:checked')].map(cb => cb.value));
@@ -6164,16 +6233,8 @@
       document.getElementById('pane-search').classList.toggle('hidden', docPane !== 'search');
       document.getElementById('pane-report').classList.toggle('hidden', docPane !== 'report');
       document.getElementById('pane-table').classList.toggle('hidden', !meta);
-      const monthEl = document.getElementById('lookup-month');
-      if (!monthEl.options.length) {
-        const now = new Date();
-        for (let i = 0; i < 60; i++) {
-          const d = new Date(now.getFullYear(), now.getMonth() - i, 1), m = String(d.getMonth() + 1).padStart(2, '0');
-          monthEl.add(new Option(`Tháng ${m}/${d.getFullYear()}`, `${d.getFullYear()}-${m}`));
-        }
-      }
-      monthEl.value = lookupMonth;
-      monthEl.classList.toggle('hidden', docPane !== 'completed' && docPane !== 'overdue');
+      showLookupMonth();
+      document.getElementById('lookup-month').classList.toggle('hidden', docPane !== 'completed' && docPane !== 'overdue');
       if (meta) {
         document.getElementById('doc-pane-icon').className = `fa-solid ${meta[0]} text-blue-700`;
         document.getElementById('doc-pane-title').innerText = meta[1];
@@ -6198,7 +6259,7 @@
         renderTodayDocs();
         setTimeout(() => document.getElementById('input-doc-number')?.focus(), 50);
       } else if (key === 'report') {
-        renderReportColumnPicker(); renderReportStatusList(); renderReportUnitList(); updateReportFilterVisibility();
+        renderReportColumnPicker(); renderReportStatusList(); renderReportUnitList(); updateReportFilterVisibility(); updateDropdownLabels();
       } else renderTable();
       if (isMobileMode && sidebarOpen) { sidebarOpen = false; applySidebarState(); }
     };
@@ -6209,9 +6270,9 @@
       selectDocPane('processing');
     }
 
-    const SEARCH_FIELDS = ['srch-unit', 'srch-docnum', 'srch-from', 'srch-to', 'srch-content'];
+    const SEARCH_FIELDS = ['srch-docnum', 'srch-from', 'srch-to', 'srch-content'];
     window.updateSearchBtn = function() {
-      document.getElementById('srch-btn').disabled = !SEARCH_FIELDS.some(id => document.getElementById(id).value.trim());
+      document.getElementById('srch-btn').disabled = !checkedValues('srch-unit-cb').length && !SEARCH_FIELDS.some(id => document.getElementById(id).value.trim());
     };
 
     window.applySearch = async function(e) {
@@ -6227,7 +6288,7 @@
       if (tFrom !== null && tTo !== null && tTo < tFrom) return showToast('"Đến ngày" phải sau hoặc bằng "Từ ngày"!', 'warning');
       tablePage = 1;
       searchCriteria = {
-        unit: val('srch-unit'),
+        units: checkedValues('srch-unit-cb'),
         docNum: val('srch-docnum').toLowerCase(),
         content: val('srch-content').toLowerCase(),
         from: tFrom,
@@ -6239,6 +6300,7 @@
 
     window.resetSearch = function() {
       SEARCH_FIELDS.forEach(id => { document.getElementById(id).value = ''; });
+      reportSelectAll('srch-unit-cb', false);
       updateSearchBtn();
       tablePage = 1;
       searchCriteria = null;
@@ -6248,6 +6310,7 @@
 
     applySidebarState();
     updateDocPaneUI();
+    updateDropdownLabels();
 
     window.switchMainTab = function(tab) {
       if (tab !== 'schedule') exitScheduleFullscreen();
@@ -6310,7 +6373,7 @@
     const PICKER_STATIC = {
       'input-doc-date': 'date', 'input-receive-date': 'datetime', 'input-deadline': 'datetime',
       'report-from-date': 'date', 'report-to-date': 'date', 'schedule-jump-date': 'date',
-      'srch-from': 'date', 'srch-to': 'date', 'sched-date': 'date', 'sched-enddate': 'date', 'sched-start': 'time', 'sched-end': 'time'
+      'srch-from': 'date', 'srch-to': 'date', 'lookup-month': 'month', 'sched-date': 'date', 'sched-enddate': 'date', 'sched-start': 'time', 'sched-end': 'time'
     };
 
     function pickerTypeOf(el) {
@@ -6330,6 +6393,11 @@
       const now = new Date();
       const out = { y: now.getFullYear(), mo: now.getMonth() + 1, d: now.getDate(), hh: isDeadline && !t ? 23 : now.getHours(), mm: isDeadline && !t ? 59 : now.getMinutes() };
       let m;
+      if (type === 'month') {
+        m = t.match(/^(\d{1,2})\/?(\d{4})$/);
+        if (m && +m[1] >= 1 && +m[1] <= 12) { out.mo = +m[1]; out.y = +m[2]; }
+        return out;
+      }
       if (type !== 'time') {
         m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) || t.match(/^(\d{2})(\d{2})(\d{4})(?:\d{4})?$/);
         if (m) {
@@ -6344,7 +6412,20 @@
       return out;
     }
 
+    function renderMonthPicker() {
+      const nowY = new Date().getFullYear();
+      let years = '';
+      for (let y = Math.min(nowY - 10, dtp.vy); y <= Math.max(nowY, dtp.vy); y++) years += `<option value="${y}" ${y === dtp.vy ? 'selected' : ''}>${y}</option>`;
+      const arrow = (act, icon, label) => `<button type="button" data-act="${act}" class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="${label}" aria-label="${label}"><i class="fa-solid ${icon} text-xs"></i></button>`;
+      dtpPop.innerHTML = `
+        <div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold text-slate-900 uppercase"><i class="fa-regular fa-calendar-days text-blue-700 mr-1"></i>Chọn tháng</span><button type="button" data-act="close" class="w-6 h-6 rounded hover:bg-rose-100 text-slate-500" title="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="flex items-center gap-1 mb-2">${arrow('prev', 'fa-chevron-left', 'Năm trước')}<select data-sel="year" class="flex-1 px-1.5 py-1 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold">${years}</select>${arrow('next', 'fa-chevron-right', 'Năm sau')}</div>
+        <div class="grid grid-cols-3 gap-1">${Array.from({ length: 12 }, (_, i) => `<button type="button" data-act="month" data-m="${i + 1}" class="h-9 rounded-lg text-xs font-semibold ${dtp.vy === dtp.sy && i + 1 === dtp.sm ? 'bg-blue-700 text-white' : 'text-slate-800 hover:bg-blue-50'}">Tháng ${i + 1}</button>`).join('')}</div>
+        <div class="flex justify-end mt-2.5 pt-2 border-t border-slate-200"><button type="button" data-act="now" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300">Tháng này</button></div>`;
+    }
+
     function renderDateTimePicker() {
+      if (dtp.type === 'month') return renderMonthPicker();
       const showDate = dtp.type !== 'time', showTime = dtp.type !== 'date';
       const now = new Date();
       const title = dtp.type === 'date' ? 'Chọn ngày' : (dtp.type === 'time' ? 'Chọn giờ' : 'Chọn ngày giờ');
@@ -6435,7 +6516,7 @@
       const el = dtp.el;
       if (!el) return;
       const d = `${dtp2(dtp.sd)}/${dtp2(dtp.sm)}/${dtp.sy}`, t = `${dtp2(dtp.hh)}:${dtp2(dtp.mm)}`;
-      const val = dtp.type === 'date' ? d : (dtp.type === 'time' ? t : `${d} ${t}`);
+      const val = dtp.type === 'month' ? `${dtp2(dtp.sm)}/${dtp.sy}` : dtp.type === 'date' ? d : (dtp.type === 'time' ? t : `${d} ${t}`);
       closeDateTimePicker();
       el.value = val;
       el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -6447,7 +6528,13 @@
       const b = e.target.closest('[data-act]');
       if (!b || !dtp.el) return;
       const act = b.dataset.act;
-      if (act === 'prev' || act === 'next') {
+      if (act === 'month') {
+        dtp.sy = dtp.vy; dtp.sm = +b.dataset.m;
+        applyDateTimePicker();
+      } else if (dtp.type === 'month' && (act === 'prev' || act === 'next')) {
+        dtp.vy += act === 'next' ? 1 : -1;
+        renderDateTimePicker();
+      } else if (act === 'prev' || act === 'next') {
         const d = new Date(dtp.vy, dtp.vm - 1 + (act === 'next' ? 1 : -1), 1);
         dtp.vy = d.getFullYear(); dtp.vm = d.getMonth() + 1;
         renderDateTimePicker();
