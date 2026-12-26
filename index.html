@@ -19,8 +19,6 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-
-
     .dt-two-lines {
       display: flex;
       flex-direction: column;
@@ -114,7 +112,7 @@
 
     /* ===== Cột Tiến độ ===== */
     .progress-steps { display: grid; grid-template-columns: repeat(4, minmax(66px, 1fr)); gap: 2px; min-width: 272px; }
-      body.mobile-mode #detail-modal .progress-steps {
+    body.mobile-mode #detail-modal .progress-steps {
       grid-template-columns: repeat(4, minmax(75px, 1fr));
       min-width: 300px;
       gap: 2px;
@@ -128,17 +126,14 @@
     .pstep.current .pstep-dot { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .25); }
     .pstep-label { font-size: calc(var(--tbl-fs, 13px) - 2px); font-weight: 600; color: #64748b; margin-bottom: 2px; }
 
-
     /* ===== Mobile: cố định cột Trích yếu ===== */
     .mobile-unit { display: none; }
     body.mobile-mode #main-doc-table:not(.editing-table) .mobile-unit { display: block; font-size: 12px; font-weight: 700; color: #1e3a8a; margin-bottom: 2px; }
-    body.mobile-mode #main-doc-table:not(.editing-table) :is(.col-tt, .col-creator, .col-unit-th, .col-unit-cell) { display: none; }
-   
+    body.mobile-mode #main-doc-table:not(.editing-table) :is(.col-creator, .col-unit-th, .col-unit-cell) { display: none; }
+
     #main-doc-table .col-content-th { width: 36%; }
     #main-doc-table tbody textarea { min-height: 78px; }
     tr[data-st="sky"] { --st: #0ea5e9; }
-    #main-doc-table .col-docnum-th, #main-doc-table .col-docnum-cell { min-width: 110px; }
-    #main-doc-table .col-docdate-th, #main-doc-table .col-docdate-cell { min-width: 100px; }
     #main-doc-table tbody tr[data-new] { background-color: #fffbeb; }
     #main-doc-table tbody tr[data-od] { background-color: #fff5f5; --st: #e11d48; }
 
@@ -256,7 +251,7 @@
     .sched-item.sched-ro:hover { background: #eff6ff; }
     .sched-item.kind-trip.sched-ro:hover { background: #ecfdf5; }
     .sched-item.kind-leave.sched-ro:hover { background: #fffbeb; }
-  
+
     /* === BẢN 1: TINH CHỈNH HIỆN ĐẠI — GIỮ NGUYÊN NHẬN DIỆN KBNN === */
     :root {
       --ui-font: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -479,6 +474,40 @@
     ::-webkit-scrollbar-thumb { background: #94a3b8; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
+    /* ===== Quản trị hệ thống: trung tính, gọn ===== */
+    #admin-users-modal .adm-shell { height: min(88vh, 780px); border: 1px solid #e2e8f0; }
+    .adm-tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid #e2e8f0; overflow-x: auto; flex-shrink: 0; }
+    .adm-tab { padding: 10px; font-size: 13px; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .adm-tab:hover { color: #0f172a; } .adm-tab.active { color: #0f172a; border-bottom-color: #0f172a; }
+    #admin-users-modal [id^="admin-panel-"] { padding: 16px 20px 20px; min-height: 0; }
+    #admin-users-modal [id^="admin-panel-"] :is(div,span,label):is([class*="bg-purple-"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-rose-50"],[class*="bg-amber-"],[class*="bg-emerald-50"],[class*="bg-sky-"]) { background: #f8fafc !important; color: #334155 !important; }
+    #admin-users-modal [id^="admin-panel-"] [class*="border"] { border-color: #e2e8f0 !important; }
+    #admin-users-modal [id^="admin-panel-"] .border-2 { border-width: 1px !important; }
+    #admin-users-modal [id^="admin-panel-"] :is(input,select,textarea) { border-color: #cbd5e1 !important; accent-color: #1e293b; }
+    #admin-users-modal [id^="admin-panel-"] :is(h4,div,span,label,p,i):is([class*="text-purple-"],[class*="text-blue-"],[class*="text-sky-"],[class$="-900"],[class*="-900 "]) { color: #334155 !important; }
+    #admin-users-modal [id^="admin-panel-"] h4 { text-transform: none; font-size: 13px; font-weight: 700; }
+    #admin-users-modal [id^="admin-panel-"] thead tr { background: #f8fafc !important; color: #475569 !important; }
+    #admin-users-modal [id^="admin-panel-"] button:not([class*="hover:underline"]) { background: #fff !important; color: #334155 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    #admin-users-modal [id^="admin-panel-"] button:not([class*="hover:underline"]):hover { background: #f1f5f9 !important; }
+    #admin-users-modal [id^="admin-panel-"] button:is([class~="text-rose-600"],[class~="text-rose-700"]):not([class*="hover:underline"]) { color: #b91c1c !important; }
+    #admin-users-modal [id^="admin-panel-"] button:is([type="submit"],[class~="bg-emerald-600"],[class~="bg-blue-700"],[class~="bg-amber-600"],[class~="bg-rose-600"]) { background: #1e293b !important; color: #fff !important; border-color: #1e293b !important; }
+    #admin-users-modal [id^="admin-panel-"] button[class~="bg-amber-500"] { background: #fef3c7 !important; color: #92400e !important; }
+    /* ===== Dòng tiêu đề bảng nổi bật ===== */
+    #main-doc-table thead th, #pane-create thead th, #report-thead th, #detail-timeline-head th { background: #1e3a8a !important; color: #fff !important; font-weight: 700 !important; border-bottom: 3px solid #f59e0b !important; }
+
+    /* ===== Màn hình cảm ứng ===== */
+    @media (pointer: coarse) {
+      /* Chữ từ 16px để trình duyệt không tự phóng to khi chạm vào ô */
+      html body :is(#_#_, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: 16px !important; }
+      /* Mũi tên danh sách chọn to, đậm */
+      select { -webkit-appearance: none; appearance: none; min-height: 40px; padding-right: 38px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e3a8a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 20px 20px !important; }
+      #account-menu-btn { width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.35); }
+      #account-menu-btn i { font-size: 20px; -webkit-text-stroke: 1px; }
+      button[onclick="openUnitPicker()"] { width: 40px; height: 100%; right: 0; }
+      button[onclick="openUnitPicker()"] i { font-size: 18px; -webkit-text-stroke: 1px; }
+      #input-unit { padding-right: 44px !important; min-height: 40px; }
+      #menu-lookup-chevron, #login-accounts-chevron { font-size: 16px; -webkit-text-stroke: 1px; }
+    }
   </style>
 </head>
 <body class="bg-[#f8fafc] text-slate-900 min-h-screen flex flex-col text-sm font-medium">
@@ -661,44 +690,25 @@
 
   <!-- MODAL QUẢN TRỊ ADMIN -->
   <div id="admin-users-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#ffffff] rounded-2xl shadow-2xl border-2 border-amber-300 max-w-5xl w-full p-6 space-y-4 my-auto max-h-[92vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-amber-200 pb-3 shrink-0">
-        <div class="flex items-center gap-4 flex-wrap">
-          <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-            <i class="fa-solid fa-sliders text-purple-600"></i> Quản Trị Hệ Thống
-          </h3>
-          <div class="flex flex-wrap gap-0.5 bg-amber-100/80 p-1 rounded-lg border border-amber-300">
-            <button id="admin-subtab-accounts" onclick="switchAdminSubTab('accounts')" class="px-3 py-1 rounded-md text-xs font-bold bg-white text-purple-700 shadow-xs transition">
-              <i class="fa-solid fa-users-gear mr-1"></i> Tài khoản
-            </button>
-            <button id="admin-subtab-units" onclick="switchAdminSubTab('units')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
-              <i class="fa-solid fa-sitemap mr-1"></i> Danh mục Đơn vị
-            </button>
-            <button id="admin-subtab-lock" onclick="switchAdminSubTab('lock')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
-              <i class="fa-solid fa-lock mr-1"></i> Khóa dữ liệu
-            </button>
-            <button id="admin-subtab-notify" onclick="switchAdminSubTab('notify')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
-              <i class="fa-solid fa-bell mr-1"></i> Gửi thông báo
-            </button>
-            <button id="admin-subtab-export" onclick="switchAdminSubTab('export')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
-              <i class="fa-solid fa-file-excel mr-1"></i> Xuất dữ liệu
-            </button>
-            
-<button id="admin-subtab-audit" onclick="switchAdminSubTab('audit')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-700 hover:text-slate-900 transition">
-              <i class="fa-solid fa-clock-rotate-left mr-1"></i> Nhật ký
-            </button>
-          </div>
-        </div>
-        <button onclick="closeAdminUsersModal()" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center font-bold transition">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
+    <div class="adm-shell bg-white rounded-2xl shadow-2xl max-w-5xl w-full my-auto flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-4 pb-1 shrink-0">
+        <h3 class="text-base font-bold text-slate-900">Quản trị hệ thống</h3>
+        <button onclick="closeAdminUsersModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="adm-tabs">
+        <button type="button" id="admin-subtab-accounts" onclick="switchAdminSubTab('accounts')" class="adm-tab active">Tài khoản</button>
+        <button type="button" id="admin-subtab-units" onclick="switchAdminSubTab('units')" class="adm-tab">Đơn vị</button>
+        <button type="button" id="admin-subtab-lock" onclick="switchAdminSubTab('lock')" class="adm-tab">Khóa dữ liệu</button>
+        <button type="button" id="admin-subtab-notify" onclick="switchAdminSubTab('notify')" class="adm-tab">Thông báo</button>
+        <button type="button" id="admin-subtab-export" onclick="switchAdminSubTab('export')" class="adm-tab">Xuất dữ liệu</button>
+        <button type="button" id="admin-subtab-audit" onclick="switchAdminSubTab('audit')" class="adm-tab">Nhật ký</button>
       </div>
 
       <div id="admin-panel-accounts" class="overflow-y-auto space-y-4 pr-1 flex-grow">
         <div class="bg-purple-50/70 border-2 border-purple-200 rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold text-purple-900 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-user-plus"></i> Thêm Tài khoản mới 
+              <i class="fa-solid fa-user-plus"></i> Thêm Tài khoản mới
             </h4>
             </div>
           <form onsubmit="handleCreateSecretary(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -767,6 +777,11 @@
           </div>
           <div id="data-lock-status" class="text-xs font-semibold text-slate-800"></div>
         </div>
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <h4 class="text-xs font-bold">Tối ưu tải dữ liệu</h4>
+          <p class="text-[11px] text-slate-500">Chạy một lần sau khi mọi người đã dùng phiên bản mới. Có thể chạy lại nếu thiếu tờ trình.</p>
+          <button type="button" onclick="upgradeDocIndex()" class="bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs">Nâng cấp dữ liệu</button>
+        </div>
       </div>
 
       <div id="admin-panel-notify" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
@@ -826,19 +841,25 @@
         </div>
       </div>
 
-      
-<div id="admin-panel-audit" class="hidden overflow-y-auto space-y-3 pr-1 flex-grow">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="audit-search" oninput="renderAuditLog()" placeholder="Tìm theo người thực hiện, tờ trình, nội dung thay đổi..." class="flex-grow px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none">
-          <select id="audit-action-filter" onchange="renderAuditLog()" class="px-3 py-2 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none">
-            <option value="">Tất cả thao tác</option>
-            <option value="create">Thêm mới</option><option value="update">Chỉnh sửa</option><option value="delete">Xóa</option>
-            <option value="transfer">Chuyển</option><option value="revoke">Thu hồi</option><option value="link">Liên kết</option><option value="unlink">Hủy liên kết</option>
-            <option value="lock">Khóa dữ liệu</option><option value="unlock">Gỡ khóa</option><option value="unit">Cập nhật đơn vị</option>
-          </select>
+<div id="admin-panel-audit" class="hidden overflow-y-auto space-y-3 flex-grow">
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold text-slate-700">
+            <label>Khoảng thời gian<select id="audit-range" onchange="document.getElementById('audit-custom').classList.toggle('hidden', this.value !== 'custom')" class="mt-1 w-full px-3 py-2 bg-white border text-xs font-semibold">
+              <option value="">-- Chọn --</option><option value="1">Hôm nay</option><option value="7">7 ngày gần nhất</option><option value="30">30 ngày gần nhất</option><option value="custom">Tùy chọn ngày</option><option value="all">Tất cả thời gian</option>
+            </select></label>
+            <label>Thao tác<select id="audit-action-filter" onchange="renderAuditLog()" class="mt-1 w-full px-3 py-2 bg-white border text-xs font-semibold"><option value="">Tất cả thao tác</option></select></label>
+            <label>Số bản ghi mỗi lần tải<select id="audit-limit" class="mt-1 w-full px-3 py-2 bg-white border text-xs font-semibold"><option>50</option><option>100</option><option>200</option></select></label>
+          </div>
+          <div id="audit-custom" class="hidden grid grid-cols-2 gap-3 text-xs font-bold text-slate-700">
+            <label>Từ ngày<input type="date" id="audit-from" class="mt-1 w-full px-3 py-2 bg-white border text-xs font-semibold"></label>
+            <label>Đến ngày<input type="date" id="audit-to" class="mt-1 w-full px-3 py-2 bg-white border text-xs font-semibold"></label>
+          </div>
+          <button type="button" id="audit-load-btn" onclick="loadAuditLog()" class="bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs">Hiển thị nhật ký</button>
         </div>
+        <input type="text" id="audit-search" oninput="renderAuditLog()" placeholder="Tìm trong các bản ghi đã tải..." class="hidden w-full px-3 py-2 bg-white border text-xs font-semibold">
         <div id="audit-count" class="text-[11px] text-slate-500"></div>
-        <div id="audit-list" class="space-y-2"></div>
+        <div id="audit-list" class="divide-y divide-slate-100"></div>
+        <button type="button" id="audit-more-btn" onclick="loadAuditLog(true)" class="hidden w-full py-2 rounded-lg text-xs font-bold">Tải thêm</button>
       </div>
 
       <div id="admin-panel-units" class="hidden overflow-y-auto space-y-4 pr-1 flex-grow">
@@ -980,7 +1001,7 @@
         </div>
       </div>
 
-      <div id="detail-general-info" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-white p-4 rounded-xl border-2 border-slate-300 text-xs font-bold"></div>
+      <div id="detail-general-info" class="grid grid-cols-2 sm:grid-cols-3 bg-white rounded-xl border border-slate-200 p-4 gap-x-6 gap-y-3"></div>
 
       <div class="space-y-2">
         <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
@@ -988,7 +1009,7 @@
         </h4>
         <div class="overflow-x-auto border-2 border-slate-300 rounded-xl bg-white">
           <table class="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead id="detail-timeline-head">
               <tr class="bg-slate-800 text-white font-bold">
                 <th class="p-2.5 w-44 text-center popup-leader-th">Lãnh đạo</th>
                 <th class="p-2.5 w-24 text-center popup-role-col">Vai trò</th>
@@ -1158,11 +1179,11 @@
         </div>
         <div>
           <h1 class="font-extrabold text-base md:text-lg text-white tracking-wide">HỆ THỐNG QUẢN LÝ CÔNG VIỆC</h1>
-          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN • Phiên bản 2.4 © Duy Hoàng 2026</p>
+          <p class="text-xs text-amber-200 font-medium">Văn phòng KBNN</p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-2 flex-wrap gap-y-1.5">
+      <div class="ml-auto flex items-center space-x-2 flex-wrap gap-y-1.5">
         <div class="bg-blue-900 px-3.5 py-1.5 rounded-xl border border-amber-400/60 flex items-center space-x-2.5">
           <div class="w-9 h-9 rounded-lg overflow-hidden shrink-0 border-2 border-amber-300">
             <img id="header-user-avatar" src="https://placehold.co/64x64/f59e0b/ffffff?text=U" onerror="this.src='https://placehold.co/64x64/f59e0b/ffffff?text=U'" class="w-full h-full object-cover">
@@ -1366,8 +1387,7 @@
 
           <div class="lg:col-span-4">
             <label class="block text-xs font-bold text-slate-800 mb-0.5">Đơn vị trình*</label>
-            <div class="relative"><input type="text" id="input-unit" list="unit-suggestions" required oninput="validateUnitInput(this.value)" class="pr-7 w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none">
-            <button type="button" tabindex="-1" onclick="openUnitPicker()" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 flex items-center justify-center text-slate-600 hover:text-blue-700" title="Chọn đơn vị trình"><i class="fa-solid fa-chevron-down text-[10px]"></i></button></div>
+            <select id="input-unit" required onchange="validateUnitInput(this.value)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-400 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"><option value="">-- Chọn đơn vị --</option></select>
             <datalist id="unit-suggestions"></datalist>
             <p id="unit-warning-msg" class="hidden text-[11px] text-rose-600 font-bold mt-0.5 flex items-center gap-1">
               <i class="fa-solid fa-circle-exclamation"></i> Đơn vị không có trong danh mục, liên hệ admin để bổ sung!
@@ -1412,12 +1432,12 @@
           </div>
 
           <div id="pane-search" class="hidden">
-            <form onsubmit="applySearch(event)" class="bg-[#ffffff] px-3.5 py-3 rounded-xl border-2 border-amber-400 shadow-xs space-y-2.5">
+            <form onsubmit="applySearch(event)" oninput="updateSearchBtn()" onchange="updateSearchBtn()" class="bg-[#ffffff] px-3.5 py-3 rounded-xl border-2 border-amber-400 shadow-xs space-y-2.5">
               <div class="flex flex-wrap items-center justify-between border-b border-amber-200 pb-1.5 gap-2">
                 <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-blue-700"></i> Tìm kiếm tờ trình</h3>
                 <div class="flex items-center gap-2">
                   <button type="button" onclick="resetSearch()" class="text-xs text-rose-700 hover:text-rose-900 font-bold"><i class="fa-solid fa-rotate-right"></i> Đặt lại</button>
-                  <button type="submit" class="text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition"><i class="fa-solid fa-magnifying-glass mr-1"></i> Tìm kiếm</button>
+                  <button type="submit" id="srch-btn" disabled class="disabled:opacity-40 disabled:cursor-not-allowed text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition"><i class="fa-solid fa-magnifying-glass mr-1"></i> Tìm kiếm</button>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
@@ -1471,7 +1491,7 @@
                           <input type="text" id="report-to-date" onblur="normalizeSchedDate(this)" class="w-full px-2.5 py-1.5 bg-white border-2 border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
                         </div>
                       </div>
-                      <p class="text-[11px] text-slate-500">Để trống nếu không giới hạn thời gian.</p>
+                      <p class="text-[11px] text-slate-500">Tối đa 366 ngày. Để trống sẽ lấy tháng hiện hành.</p>
                     </div>
                     <div id="report-unit-box" class="lg:col-span-4 border-2 border-slate-200 rounded-xl p-3 bg-slate-50/60">
                       <div class="flex items-center justify-between">
@@ -1552,6 +1572,7 @@
                     <tbody id="report-table-body" class="divide-y divide-slate-200"></tbody>
                   </table>
                 </div>
+                <div id="report-pager" class="px-3"></div>
               </div>
             </div>
           </div>
@@ -1559,6 +1580,7 @@
           <div id="pane-table" class="space-y-2">
             <div class="flex items-center justify-between bg-[#ffffff] px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs">
               <h3 class="text-sm font-extrabold text-blue-950 flex items-center gap-2"><i id="doc-pane-icon" class="fa-solid fa-hourglass-half text-blue-700"></i><span id="doc-pane-title">Tờ trình đang xử lý</span></h3>
+              <select id="lookup-month" onchange="changeLookupMonth(this.value)" title="Tháng nhận tờ trình" class="hidden ml-auto mr-2 px-2 py-1 bg-white border text-xs font-semibold"></select>
               <span id="doc-pane-count" class="text-xs font-bold text-slate-500"></span>
             </div>
             <!-- BẢNG DỮ LIỆU CHÍNH -->
@@ -1588,6 +1610,7 @@
             </table>
           </div>
         </div>
+            <div id="table-pager"></div>
           </div>
 
         </div>
@@ -1626,7 +1649,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail, deleteUser } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, writeBatch, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, waitForPendingWrites, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, startAfter, writeBatch, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
        apiKey: "AIzaSyCC00evmSvkT0xgeRkTMP_2mXcH1zXP9eg",
@@ -1639,17 +1662,13 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    // Lưu đệm dữ liệu trên máy để mở lại nhanh hơn và giảm lượt đọc
+    const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
     // App phụ: chỉ dùng để Admin tạo tài khoản Auth cho người khác mà không bị đăng xuất
     const secondaryAuth = getAuth(initializeApp(firebaseConfig, 'secondary'));
 
-    // Tài khoản Firebase Authentication dùng email "ảo" sinh từ mã tài khoản; mật khẩu được thêm tiền tố để đủ tối thiểu 6 ký tự
-    const AUTH_EMAIL_DOMAIN = '@totrinh.example.com';
-    const toAuthPassword = (pwd) => 'KBNN@' + pwd;
-    const isRealEmail = (email) => !!email && !email.endsWith(AUTH_EMAIL_DOMAIN);
-    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !email.endsWith(AUTH_EMAIL_DOMAIN);
-    const roleOfAccount = (acc) => acc.role || (acc.id === 'Admin' ? 'admin' : (acc.id === 'Lãnh đạo' ? 'leader' : 'secretary'));
+    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     let dataUnsubs = [];
     let authMapUnsub = null;
@@ -1684,7 +1703,6 @@
     let editingAdminUnitIdx = null;
     let dataLockTs = 0;
     let dataLockLabel = '';
-    
 
     const TABLE_COLS = [
       ['tt', 'TT', true], ['creator', 'Thư ký chủ trì', true], ['unit', 'Đơn vị trình', true], ['docnum', 'Số tờ trình (số ký hiệu)', true], ['docdate', 'Ngày tờ trình', true],
@@ -1696,7 +1714,6 @@
     TABLE_COLS.forEach(([k]) => { DEFAULT_TABLE_SETTINGS.columns[k] = { visible: k !== 'docnum' && k !== 'docdate' && k !== 'recipient', width: 0 }; });
     let tableSettings = JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS));
     let allTableSettings = { desktop: JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS)), mobile: JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS)) };
-
 
     const statusRetentionMap = {};
     const sortKeyCache = new Map();
@@ -1857,14 +1874,16 @@
     // =========================================================================
     function startPublicListeners() {
       onSnapshot(doc(db, "config", "appSettings"), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
+        const data = snap.data() || {};
+        configLoaded = true;
+        docIndexed = data.docIndexVersion >= 1;
         if (data.logo) syncAppLogoElements(data.logo);
         masterUnits = Array.isArray(data.masterUnits) ? data.masterUnits : [];
         scheduleHiddenUnits = Array.isArray(data.scheduleHiddenUnits) ? data.scheduleHiddenUnits : [];
         dataLockTs = Number(data.dataLockTs) || 0;
         dataLockLabel = data.dataLockLabel || '';
         applyDataLockSideEffects();
+        if (currentUserId && docQueryKey !== `${docIndexed}|${lockBound()}`) startDocQueries();
         updateDropdowns();
         if (!document.getElementById('admin-users-modal').classList.contains('hidden')) {
           renderAdminUnitsTable();
@@ -1890,10 +1909,11 @@
     function stopDataListeners() {
       dataUnsubs.forEach(unsub => unsub());
       dataUnsubs = [];
+      Object.keys(docUnsubs).forEach(stopDocs);
     }
 
     function startDataListeners() {
-      if (dataUnsubs.length || !currentUserId) return;
+      if (dataUnsubs.length || Object.keys(docUnsubs).length || !currentUserId) return;
       const isAdmin = currentUserId === 'Admin';
       const isSecretary = !isAdmin && !isViewerOnly();
       const onError = (label) => (err) => {
@@ -1901,17 +1921,23 @@
         if (err.code === 'permission-denied') showToast('Không đủ quyền truy cập dữ liệu. Vui lòng đăng nhập lại hoặc liên hệ Admin.', 'error');
       };
 
-      const notifSource = isAdmin ? collection(db, "notifications")
-        : (isSecretary ? query(collection(db, "notifications"), where("recipients", "array-contains", currentUserId)) : null);
-      if (notifSource) {
-        dataUnsubs.push(onSnapshot(notifSource, (snapshot) => {
+      if (isAdmin || isSecretary) {
+        const onNotices = (snapshot) => {
           notificationsData = [];
           snapshot.forEach((d) => notificationsData.push({ id: d.id, ...d.data() }));
           notificationsData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           evaluateNotifications();
           renderMarquee();
           if (!document.getElementById('admin-users-modal').classList.contains('hidden')) renderNoticeHistory();
-        }, onError('Lỗi đồng bộ thông báo:')));
+        };
+        const mine = isAdmin ? [] : [where("recipients", "array-contains", currentUserId)];
+        const listen = (constraints, onFail) => dataUnsubs.push(onSnapshot(query(collection(db, "notifications"), ...constraints), onNotices, onFail));
+        listen([...mine, orderBy("createdAt", "desc"), limit(30)], (err) => {
+          // Chưa tạo chỉ mục trên Firebase: tạm tải toàn bộ như trước
+          if (err.code !== 'failed-precondition') return onError('Lỗi đồng bộ thông báo:')(err);
+          console.warn('Cần tạo chỉ mục cho thông báo:', err.message);
+          listen(mine, onError('Lỗi đồng bộ thông báo:'));
+        });
       }
 
       // Xử lý chung sau khi dữ liệu tờ trình thay đổi
@@ -1928,35 +1954,156 @@
         }
       };
 
-      if (isGuestUser()) {
-        // Tài khoản khách: mỗi đơn vị được phép là một truy vấn riêng (Rules chỉ cho đọc đúng các đơn vị này)
-        const parts = {};
-        if (!currentAllowedUnits.length) { reportData = []; afterDocsChange(); }
-        currentAllowedUnits.forEach(unit => {
-          dataUnsubs.push(onSnapshot(query(collection(db, "toTrinhs"), where("unit", "==", unit)), (snapshot) => {
-            parts[unit] = [];
-            snapshot.forEach((docSnap) => parts[unit].push({ id: docSnap.id, ...docSnap.data() }));
-            reportData = Object.values(parts).flat();
-            afterDocsChange();
-          }, onError('Lỗi đồng bộ tờ trình:')));
-        });
-      } else {
-        const docSource = isSecretary
-          ? query(collection(db, "toTrinhs"), where("participants", "array-contains", currentUserId))
-          : collection(db, "toTrinhs");
-        dataUnsubs.push(onSnapshot(docSource, (snapshot) => {
-          reportData = [];
-          snapshot.forEach((docSnap) => {
-            reportData.push({ id: docSnap.id, ...docSnap.data() });
-          });
-          afterDocsChange();
-        }, onError('Lỗi đồng bộ tờ trình:')));
+      onDocsChanged = afterDocsChange;
+      startDocQueries();
+    }
+
+    // ----- TẢI TỜ TRÌNH THEO NHU CẦU -----
+    let docParts = {}, docUnsubs = {}, onDocsChanged = null, configLoaded = false, docIndexed = false, docQueryKey = '';
+    const lockBound = () => isDataLockActive() ? dataLockTs + 1 : 0;
+    const thisYear = () => new Date().getFullYear();
+    const recTsOf = (d) => parseToTimestamp(d.receiveDate) || d.createdAt || 0;
+    let lookupMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+    const inLookupMonth = (d) => { const x = new Date(recTsOf(d)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}` === lookupMonth; };
+
+    // Trường phụ để truy vấn: còn mở (đang xử lý / theo dõi), mốc nhận, ngày tờ trình
+    function deriveMeta(d) {
+      const open = (x) => !String(x.returnDate || '').trim() || !!x.needFollowup;
+      const recTs = recTsOf(d);
+      return { active: open(d) || Object.values(d.transfers || {}).some(open), recTs, docTs: parseToTimestamp(d.docDate) || recTs };
+    }
+    function withMeta(item, patch) {
+      const next = { ...item, transfers: { ...(item.transfers || {}) } };
+      Object.entries(patch).forEach(([k, v]) => { if (k.startsWith('transfers.')) next.transfers[k.slice(10)] = v; else next[k] = v; });
+      const meta = deriveMeta(next);
+      // Thư ký phối hợp chỉ được ghi thêm cờ "active" (khớp Firestore Rules)
+      const full = currentUserId === 'Admin' || item.createdBy === currentUserId;
+      return { ...patch, ...(full ? meta : { active: meta.active }) };
+    }
+
+    function rebuildDocs() {
+      reportData = Object.values(Object.assign({}, ...Object.values(docParts)));
+      onDocsChanged?.();
+    }
+    function stopDocs(key) {
+      (docUnsubs[key] || []).forEach(u => u());
+      delete docUnsubs[key]; delete docParts[key];
+    }
+    const docError = (err) => { console.error('Lỗi đồng bộ tờ trình:', err); showToast('Lỗi tải tờ trình: ' + err.message, 'error'); };
+
+    // Theo dõi riêng một tờ trình (vừa rời danh sách đang mở, hoặc tờ liên kết cũ)
+    function ensureDoc(id) {
+      const key = 'd_' + id;
+      if (!id || docUnsubs[key]) return Promise.resolve();
+      return new Promise(done => {
+        docUnsubs[key] = [onSnapshot(doc(db, 'toTrinhs', String(id)), (snap) => {
+          docParts[key] = snap.exists() ? { [id]: { id, ...snap.data() } } : {};
+          rebuildDocs(); done();
+        }, () => { delete docParts[key]; rebuildDocs(); done(); })];
+      });
+    }
+
+    // range = { field, from, to }; bỏ trống = toàn bộ tờ còn mở
+    function listenDocs(key, range) {
+      stopDocs(key);
+      const scopes = isGuestUser() ? currentAllowedUnits.map(u => [where('unit', '==', u)])
+        : [currentUserId !== 'Admin' && !isViewerOnly() ? [where('participants', 'array-contains', currentUserId)] : []];
+      const extra = range ? [where(range.field, '>=', range.from), where(range.field, '<=', range.to)]
+        : (docIndexed ? [where('active', '==', true)] : []);
+      const parts = scopes.map(() => ({}));
+      const unsubs = docUnsubs[key] = [];
+      if (!scopes.length) rebuildDocs();
+      return Promise.all(scopes.map((base, i) => new Promise(done => {
+        const start = (constraints, keep) => unsubs.push(onSnapshot(query(collection(db, 'toTrinhs'), ...constraints), { includeMetadataChanges: true }, (snap) => {
+          const gone = key === 'active' && docIndexed ? snap.docChanges().filter(c => c.type === 'removed').map(c => c.doc.id) : [];
+          parts[i] = {};
+          snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!keep || keep(x)) parts[i][d.id] = x; });
+          docParts[key] = Object.assign({}, ...parts);
+          gone.forEach(ensureDoc);
+          rebuildDocs();
+          if (!snap.metadata.fromCache) done();
+        }, (err) => {
+          // Thiếu chỉ mục: tạm tải rộng rồi lọc trên máy
+          if (err.code === 'failed-precondition' && extra.length && base.length && !keep) {
+            console.warn('Cần tạo chỉ mục:', err.message);
+            return start(base, x => range ? x[range.field] >= range.from && x[range.field] <= range.to : x.active === true);
+          }
+          docError(err); done();
+        }));
+        start([...base, ...extra]);
+      })));
+    }
+
+    function startDocQueries() {
+      if (!currentUserId || !configLoaded) return;
+      Object.keys(docUnsubs).forEach(stopDocs);
+      docQueryKey = `${docIndexed}|${lockBound()}`;
+      listenDocs('active');
+      if (docIndexed) {
+        listenDocs('year', { field: 'recTs', from: Math.max(new Date(thisYear(), 0, 1).getTime(), lockBound()), to: 8e15 });
+        loadLookupMonth();
       }
     }
 
+    function loadLookupMonth() {
+      const [y, m] = lookupMonth.split('-').map(Number);
+      stopDocs('month');
+      if (!docIndexed || y === thisYear()) return rebuildDocs();
+      const from = Math.max(new Date(y, m - 1, 1).getTime(), lockBound()), to = new Date(y, m, 1).getTime() - 1;
+      if (from <= to) listenDocs('month', { field: 'recTs', from, to }); else rebuildDocs();
+    }
+    window.changeLookupMonth = function(v) {
+      if (!v) return;
+      lookupMonth = v; tablePage = 1;
+      loadLookupMonth(); updateFilterCounts(); renderTable();
+    };
+
+    // Tìm kiếm / Báo cáo: tải theo khoảng ngày tờ trình, bỏ trống thì lấy năm hiện hành
+    async function loadByDocDate(key, fromId, toId) {
+      const a = document.getElementById(fromId), b = document.getElementById(toId);
+      const max = 366;
+      const parse = (el) => parseToTimestamp(parseDateTimeInput(el.value));
+      const shift = (ts, days) => { const d = new Date(ts); d.setDate(d.getDate() + days); return formatDateTimeLabel(d.getTime()).slice(0, 10); };
+      // Bỏ trống: tìm kiếm lấy năm hiện hành, báo cáo lấy tháng hiện hành; giới hạn số ngày chỉ áp dụng cho báo cáo
+      if (!a.value.trim() && !b.value.trim()) {
+        const now = new Date();
+        const day = (m, d) => formatDateTimeLabel(new Date(thisYear(), m, d).getTime()).slice(0, 10);
+        a.value = key === 'report' ? day(now.getMonth(), 1) : day(0, 1);
+        b.value = key === 'report' ? day(now.getMonth() + 1, 0) : day(11, 31);
+      } else if (key === 'report' && !b.value.trim() && parse(a) !== null) b.value = shift(parse(a), max - 1);
+      else if (key === 'report' && !a.value.trim() && parse(b) !== null) a.value = shift(parse(b), 1 - max);
+      const from = a.value.trim() ? parse(a) : 0, to = b.value.trim() ? parse(b) : 8e15;
+      if (from === null || to === null || to < from) return true; // nơi gọi sẽ báo lỗi
+      if (key === 'report' && Math.round((to - from) / 86400000) + 1 > max) {
+        showToast(`Khoảng thời gian tối đa là ${max} ngày. Vui lòng chọn lại!`, 'warning');
+        return false;
+      }
+      if (!docIndexed) return true;
+      showToast('Đang tải dữ liệu...', 'info');
+      await listenDocs(key, { field: 'docTs', from, to: to < 8e15 ? to + 86399999 : to });
+      return true;
+    }
+
+    window.upgradeDocIndex = async function() {
+      if (currentUserId !== 'Admin') return;
+      try {
+        const all = (await getDocs(collection(db, 'toTrinhs'))).docs;
+        for (let i = 0; i < all.length; i += 400) {
+          const batch = writeBatch(db);
+          all.slice(i, i + 400).forEach(d => batch.update(d.ref, deriveMeta(d.data())));
+          await batch.commit();
+        }
+        await setDoc(doc(db, 'config', 'appSettings'), { docIndexVersion: 1 }, { merge: true });
+        showToast(`Đã nâng cấp ${all.length} tờ trình!`, 'success');
+      } catch (err) { showToast('Lỗi nâng cấp: ' + err.message, 'error'); }
+    };
+    const docsOfUnit = async (name) => (await getDocs(query(collection(db, 'toTrinhs'), where('unit', '==', name)))).docs.map(d => ({ id: d.id }));
+
+    const isSecretaryAccount = (u) => !!u && (u.role === 'secretary' || (!u.role && u.id !== 'Admin' && u.id !== 'Lãnh đạo'));
+
     function getSecretariesList() {
       return Object.values(usersMap)
-        .filter(u => u.role === 'secretary' || (!u.role && u.id !== 'Admin' && u.id !== 'Lãnh đạo'))
+        .filter(isSecretaryAccount)
         .sort((a, b) => {
           const orderA = a.order !== undefined ? Number(a.order) : 999;
           const orderB = b.order !== undefined ? Number(b.order) : 999;
@@ -2006,11 +2153,10 @@
       grid.innerHTML = html;
     }
 
- 
  function updateHeaderUserUI() {
       if (!currentUserId || !usersMap[currentUserId]) return;
       const u = usersMap[currentUserId];
-      const isSecretary = u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && !isViewerOnly());
+      const isSecretary = isSecretaryAccount(u);
 
       document.getElementById('user-display-name').innerText = u.displayName || currentUserId;
       document.getElementById('header-user-avatar').src = u.avatarUrl || getDefaultAvatar(u.displayName, 'd97706');
@@ -2030,9 +2176,7 @@
 
     window.triggerSecretaryAvatarPicker = function() {
       if (!currentUserId) return;
-      const u = usersMap[currentUserId];
-      const isSecretary = u && (u.role === 'secretary' || (!u.role && currentUserId !== 'Admin' && !isViewerOnly()));
-      if (!isSecretary) {
+      if (!isSecretaryAccount(usersMap[currentUserId])) {
         return showToast("Chức năng đổi ảnh cá nhân chỉ áp dụng cho tài khoản Thư ký!", "warning");
       }
       document.getElementById('header-avatar-file-input').click();
@@ -2075,6 +2219,7 @@
     }
 
     window.handleLeaderFilterChange = function(val) {
+      tablePage = 1;
       selectedLeaderFilter = val;
       localStorage.setItem('app_leader_filter', val);
       saveAndRefreshUI();
@@ -2108,7 +2253,7 @@
       if (!currentUserId) {
         loginModal.classList.remove('hidden');
         setLoginAccountsOpen(false);
-        stopAuditListener();
+        resetAuditLog();
         stopDataListeners();
         stopScheduleListener();
         stopDashScheduleListener();
@@ -2140,7 +2285,7 @@
         document.getElementById('main-doc-table')?.classList.toggle('leader-view', isLanhDao);
 
         document.getElementById('admin-manage-users-btn').classList.toggle('hidden', !isAdmin);
-        if (isAdmin) startAuditListener(); else stopAuditListener();
+        resetAuditLog();
         document.getElementById('logo-upload-label').classList.toggle('hidden', !isAdmin);
         document.getElementById('logo-file-input').disabled = !isAdmin;
         document.getElementById('leader-filter-bar').classList.toggle('hidden', currentUserId != 'Lãnh đạo');
@@ -2189,35 +2334,13 @@
       selectedLoginAccountId = null;
     };
 
-    // Mật khẩu đặt trong ứng dụng có tiền tố KBNN@; mật khẩu đặt qua link email của Firebase là mật khẩu thô
-    async function signInWithAnyPassword(email, pwd) {
-      try {
-        return await signInWithEmailAndPassword(auth, email, toAuthPassword(pwd));
-      } catch (err) {
-        if ((err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') && pwd.length >= 6) {
-          return await signInWithEmailAndPassword(auth, email, pwd);
-        }
-        throw err;
-      }
-    }
-
-    async function reauthWithAnyPassword(user, pwd) {
-      try {
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, toAuthPassword(pwd)));
-      } catch (err) {
-        if ((err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') && pwd.length >= 6) {
-          await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pwd));
-        } else throw err;
-      }
-    }
-
     window.forgotPassword = async function() {
       const acc = usersMap[selectedLoginAccountId];
       const errEl = document.getElementById('login-error-msg');
       const infoEl = document.getElementById('login-info-msg');
       errEl.classList.add('hidden');
       infoEl.classList.add('hidden');
-      if (!acc || !isRealEmail(acc.authEmail)) {
+      if (!acc || !acc.authEmail) {
         errEl.innerText = 'Tài khoản này chưa đăng ký email. Vui lòng liên hệ Admin.';
         errEl.classList.remove('hidden');
         return;
@@ -2246,7 +2369,7 @@
       try {
         if (accObj.authEmail) {
           // Đăng nhập qua Firebase Authentication
-          const cred = await signInWithAnyPassword(accObj.authEmail, pwd);
+          const cred = await signInWithEmailAndPassword(auth, accObj.authEmail, pwd);
           const mapSnap = await getDoc(doc(db, "authMap", cred.user.uid));
           if (!mapSnap.exists() || mapSnap.data().accountId !== accId || mapSnap.data().locked) {
             await signOut(auth);
@@ -2281,7 +2404,7 @@
       const submitBtn = e.target.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
-        const cred = await signInWithAnyPassword(email, pwd);
+        const cred = await signInWithEmailAndPassword(auth, email, pwd);
         const mapSnap = await getDoc(doc(db, "authMap", cred.user.uid));
         if (!mapSnap.exists() || mapSnap.data().locked) {
           await signOut(auth);
@@ -2326,7 +2449,12 @@
 
     window.logout = async () => {
       resetNoticeState();
+      // Chỉ xóa bộ đệm khi mọi thay đổi đã gửi lên máy chủ
+      const synced = await Promise.race([waitForPendingWrites(db).then(() => true), new Promise(r => setTimeout(() => r(false), 4000))]).catch(() => false);
       await signOut(auth);
+      if (!synced) return;
+      try { await terminate(db); await clearIndexedDbPersistence(db); } catch (err) { console.warn('Chưa xóa được bộ đệm:', err); }
+      location.reload();
     };
 
     window.openChangePasswordModal = function() {
@@ -2342,8 +2470,8 @@
       try {
         const user = auth.currentUser;
         if (newP.length < 6) return showToast('Mật khẩu mới phải có tối thiểu 6 ký tự!', 'warning');
-        await reauthWithAnyPassword(user, oldP);
-        await updatePassword(user, toAuthPassword(newP));
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, oldP));
+        await updatePassword(user, newP);
         showToast('Đổi mật khẩu thành công!', 'success');
         document.getElementById('change-pwd-modal').classList.add('hidden');
       } catch (err) {
@@ -2357,9 +2485,8 @@
     window.switchAdminSubTab = function(tab) {
       editingAdminSecId = null;
       editingAdminUnitIdx = null;
-      const activeColors = { accounts: 'text-purple-700', units: 'text-blue-700', lock: 'text-rose-700', notify: 'text-amber-700', audit: 'text-slate-900', export: 'text-emerald-700' };
-      Object.entries(activeColors).forEach(([key, color]) => {
-        document.getElementById(`admin-subtab-${key}`).className = `px-3 py-1 rounded-md text-xs font-bold transition ${key === tab ? `bg-white ${color} shadow-xs` : 'text-slate-600 hover:text-slate-900'}`;
+      ['accounts', 'units', 'lock', 'notify', 'export', 'audit'].forEach(key => {
+        document.getElementById(`admin-subtab-${key}`).classList.toggle('active', key === tab);
         document.getElementById(`admin-panel-${key}`).classList.toggle('hidden', key !== tab);
       });
       if (tab === 'accounts') renderAdminUsersList();
@@ -2387,7 +2514,6 @@
     function renderAdminUsersList() {
       const listContainer = document.getElementById('admin-users-list');
       const secs = getSecretariesList();
-      document.getElementById('admin-sec-counter').innerText = secs.length;
 
       const leaderAcc = usersMap['Lãnh đạo'];
       let html = '';
@@ -2521,7 +2647,7 @@
 
     // Tạo tài khoản Auth bằng app phụ (không làm Admin bị đăng xuất). Gọi releaseAuthAccount() sau khi ghi Firestore xong.
     async function createAuthAccount(email, password) {
-      return (await createUserWithEmailAndPassword(secondaryAuth, email, toAuthPassword(password))).user.uid;
+      return (await createUserWithEmailAndPassword(secondaryAuth, email, password)).user.uid;
     }
 
     async function releaseAuthAccount(rollback) {
@@ -2683,7 +2809,7 @@
 
     window.adminResetPassword = function(accId) {
       const acc = usersMap[accId];
-      if (!isRealEmail(acc?.authEmail)) return showToast('Tài khoản này chưa có email đăng ký hợp lệ, không thể gửi link đặt lại mật khẩu!', 'error');
+      if (!acc?.authEmail) return showToast('Tài khoản này chưa có email đăng ký, không thể gửi link đặt lại mật khẩu!', 'error');
       showConfirm('Gửi link đặt lại mật khẩu', `Gửi đường link đặt lại mật khẩu tới email đã đăng ký của tài khoản [${acc.displayName || accId}]?`, async () => {
         try {
           await sendPasswordResetEmail(auth, acc.authEmail);
@@ -2694,11 +2820,11 @@
 
     window.adminDeleteSecretary = function(secId) {
       const acc = usersMap[secId];
-      showConfirm("Xóa tài khoản thư ký", `Bạn có chắc chắn muốn xóa tài khoản [${acc?.displayName || secId}]?`, async () => {
+      showConfirm("Xóa tài khoản", `Bạn có chắc chắn muốn xóa tài khoản [${acc?.displayName || secId}]?`, async () => {
         try {
           if (acc?.authUid) await deleteDoc(doc(db, "authMap", acc.authUid));
           await deleteDoc(doc(db, "users", secId));
-          showToast("Đã xóa tài khoản thư ký!", "success");
+          showToast("Đã xóa tài khoản!", "success");
         } catch (err) { showToast('Lỗi xóa tài khoản: ' + err.message, 'error'); }
       }, true);
     };
@@ -2795,14 +2921,14 @@
       const dupIdx = masterUnits.findIndex((u, i) => i !== idx && u.toLowerCase() === val.toLowerCase());
       const target = dupIdx >= 0 ? masterUnits[dupIdx] : val;
       const affected = reportData.filter(d => d.unit === oldName);
-      const tail = affected.length ? `${affected.length} tờ trình đang dùng tên cũ sẽ được cập nhật theo.` : 'Chưa có tờ trình nào dùng tên cũ.';
+      const tail = 'Mọi tờ trình đang dùng tên cũ sẽ được cập nhật theo.';
       const msg = (dupIdx >= 0 ? `Tên [${target}] đã có trong danh mục. Gộp [${oldName}] vào [${target}]? ` : `Đổi tên [${oldName}] thành [${target}]? `) + tail;
       showConfirm(dupIdx >= 0 ? 'Gộp đơn vị' : 'Đổi tên đơn vị', msg, async () => {
         try {
           const updated = dupIdx >= 0 ? masterUnits.filter((_, i) => i !== idx) : masterUnits.map((u, i) => i === idx ? target : u);
           editingAdminUnitIdx = null;
           await setDoc(doc(db, "config", "appSettings"), { masterUnits: updated, scheduleHiddenUnits: dupIdx >= 0 ? scheduleHiddenUnits.filter(u => u !== oldName) : [...new Set(scheduleHiddenUnits.map(u => u === oldName ? target : u))] }, { merge: true });
-          const count = await renameUnitInDocs(target, affected);
+          const count = await renameUnitInDocs(target, await docsOfUnit(oldName));
           await renameInGuestUnits(oldName, target);
           logAudit('unit', null, [{ field: 'unit', from: oldName, to: target }], { detail: `Cập nhật ${count} tờ trình` });
           showToast(`Đã cập nhật đơn vị trình (${count} tờ trình)!`, 'success');
@@ -2857,28 +2983,8 @@
       return isValid;
     };
 
-    function getCurrentDateOnly() {
-      const n = new Date();
-      return `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()}`;
-    }
-
-    function getCurrentDateTime() {
-      const n = new Date();
-      return `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-    }
-
-    function resolveDocDateInput(rawDocDate, docNumberVal) {
-      const trimmedDate = rawDocDate ? String(rawDocDate).trim() : '';
-      const hasDocNumber = !!(docNumberVal && String(docNumberVal).trim() !== '');
-      if (!trimmedDate && !hasDocNumber) return '';
-      const sourceVal = trimmedDate || getCurrentDateOnly();
-      if (/^\d{8}$/.test(sourceVal)) return `${sourceVal.substr(0,2)}/${sourceVal.substr(2,2)}/${sourceVal.substr(4,4)}`;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(sourceVal)) {
-        const p = sourceVal.split('-');
-        return `${p[2]}/${p[1]}/${p[0]}`;
-      }
-      return sourceVal;
-    }
+    const getCurrentDateTime = () => formatDateTimeLabel(Date.now());
+    const getCurrentDateOnly = () => getCurrentDateTime().slice(0, 10);
 
     function formatToHourDate(dateStr) {
       if (!dateStr || String(dateStr).trim() === '') return '--';
@@ -2926,11 +3032,6 @@
       }
 
       if (/^\d{8}$/.test(clean)) clean = `${clean.substr(0,2)}/${clean.substr(2,2)}/${clean.substr(4,4)}`;
-      if (typeof val === 'number' || (!isNaN(clean) && Number(clean) > 30000 && Number(clean) < 80000)) {
-        const d = new Date(Math.round((Number(clean) - 25569) * 86400000));
-        const p2 = (n) => String(n).padStart(2, '0');
-        return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
-      }
       if (/^\d{12}$/.test(clean)) return `${clean.substr(0,2)}/${clean.substr(2,2)}/${clean.substr(4,4)} ${clean.substr(8,2)}:${clean.substr(10,2)}`;
       return clean;
     }
@@ -2950,7 +3051,8 @@
     // =========================================================================
     // 7. TRẠNG THÁI, GÓC NHÌN & LIÊN KẾT TỜ TRÌNH
     // =========================================================================
-    // ----- CÀI ĐẶT HIỂN THỊ BẢNG DỮ LIỆU (Admin) -----
+    // =====================  7A. CÀI ĐẶT HIỂN THỊ BẢNG (từng tài khoản)  =====================
+    // ----- CÀI ĐẶT HIỂN THỊ BẢNG DỮ LIỆU -----
     function normalizeTableSettings(raw) {
       const out = JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS));
       if (!raw || typeof raw !== 'object') return out;
@@ -2979,6 +3081,13 @@
     }
 
     const isTableSettingsActive = () => !!currentUserId;
+
+    async function persistTableSettings(next) {
+      const all = buildAllSettings(next);
+      await updateDoc(doc(db, "users", currentUserId), { tableSettings: all });
+      allTableSettings = all;
+      tableSettings = next;
+    }
 
     function loadMyTableSettings() {
       allTableSettings = normalizeAllTableSettings(usersMap[currentUserId]?.tableSettings);
@@ -3123,9 +3232,7 @@
       TABLE_COLS.forEach(([k]) => { raw.columns[k].width = draftWidths[k] || 0; });
       try {
         const next = normalizeTableSettings(raw);
-        await updateDoc(doc(db, "users", currentUserId), { tableSettings: buildAllSettings(next) });
-        allTableSettings = buildAllSettings(next);
-        tableSettings = next;
+        await persistTableSettings(next);
         showToast('Đã lưu độ rộng các cột!', 'success');
         endColumnResize();
       } catch (err) { showToast('Lỗi lưu độ rộng: ' + err.message, 'error'); }
@@ -3205,9 +3312,7 @@
       });
       try {
         const next = normalizeTableSettings(raw);
-        await updateDoc(doc(db, "users", currentUserId), { tableSettings: buildAllSettings(next) });
-        allTableSettings = buildAllSettings(next);
-        tableSettings = next;
+        await persistTableSettings(next);
         applyTableSettings();
         renderTable();
         showToast('Đã lưu cài đặt bảng dữ liệu của bạn!', 'success');
@@ -3218,9 +3323,7 @@
       showConfirm('Đặt lại mặc định', 'Đặt lại cỡ chữ, độ đậm, độ rộng và ẩn/hiện cột của tài khoản này về mặc định?', async () => {
         try {
           const next = JSON.parse(JSON.stringify(DEFAULT_TABLE_SETTINGS));
-          await updateDoc(doc(db, "users", currentUserId), { tableSettings: buildAllSettings(next) });
-          allTableSettings = buildAllSettings(next);
-        tableSettings = next;
+          await persistTableSettings(next);
           applyTableSettings();
           renderTable();
           renderTablePanel();
@@ -3229,6 +3332,7 @@
       });
     };
 
+    // =====================  7B. MỐC THỜI GIAN, HẠN XỬ LÝ, NHẬT KÝ, ĐƠN VỊ  =====================
     // ----- THÔNG BÁO TỜ TRÌNH MỚI NHẬN -----
     let knownNewIds = new Set();
     let newIdsReadyFor = null;
@@ -3396,7 +3500,7 @@
       unlink: 'Hủy liên kết', lock: 'Khóa dữ liệu', unlock: 'Gỡ khóa', unit: 'Cập nhật đơn vị', sla: 'Hạn xử lý', export: 'Xuất dữ liệu'
     };
     let auditLogs = [];
-    let auditUnsub = null;
+    let auditCursor = null, auditQueryParts = null, auditHasMore = false, auditLoaded = false, auditRequest = 0;
 
     const auditVal = (v) => (v === true) ? 'Có' : ((v === false || v === undefined || v === null || String(v).trim() === '') ? '--' : String(v).slice(0, 200));
     const describeDoc = (item) => `${item.unit || '--'}${item.docNumber ? ' • ' + item.docNumber : ''} • ${String(item.content || '').slice(0, 80)}`;
@@ -3416,39 +3520,74 @@
       }).catch(() => {});
     }
 
-    function startAuditListener() {
-      if (auditUnsub || currentUserId !== 'Admin') return;
-      auditUnsub = onSnapshot(query(collection(db, "auditLogs"), orderBy("at", "desc"), limit(1000)), (snap) => {
-        auditLogs = [];
-        snap.forEach(d => auditLogs.push({ id: d.id, ...d.data() }));
-        if (!document.getElementById('admin-users-modal').classList.contains('hidden')) renderAuditLog();
-      }, (err) => console.error('Lỗi nhật ký:', err));
+    function resetAuditLog() {
+      auditRequest++;
+      auditLogs = []; auditCursor = null; auditQueryParts = null; auditHasMore = false; auditLoaded = false;
+      ['audit-range', 'audit-action-filter', 'audit-search', 'audit-from', 'audit-to'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('audit-custom').classList.add('hidden');
+      renderAuditLog();
     }
 
-    function stopAuditListener() {
-      if (auditUnsub) { auditUnsub(); auditUnsub = null; }
-      auditLogs = [];
-    }
+    window.loadAuditLog = async function(more = false) {
+      if (currentUserId !== 'Admin') return;
+      if (!more) {
+        const range = document.getElementById('audit-range').value;
+        if (!range) return showToast('Vui lòng chọn khoảng thời gian!', 'warning');
+        const parts = [];
+        if (range === 'custom') {
+          const from = document.getElementById('audit-from').value, to = document.getElementById('audit-to').value;
+          if (!from && !to) return showToast('Vui lòng chọn ít nhất một ngày!', 'warning');
+          if (from && to && from > to) return showToast('"Từ ngày" phải trước hoặc bằng "Đến ngày"!', 'warning');
+          if (from) parts.push(where('at', '>=', new Date(`${from}T00:00:00`).getTime()));
+          if (to) parts.push(where('at', '<=', new Date(`${to}T23:59:59.999`).getTime()));
+        } else if (range !== 'all') {
+          const start = new Date(); start.setHours(0, 0, 0, 0);
+          start.setDate(start.getDate() - Number(range) + 1);
+          parts.push(where('at', '>=', start.getTime()));
+        }
+        auditQueryParts = { parts, size: Number(document.getElementById('audit-limit').value) };
+        auditLogs = []; auditCursor = null; auditLoaded = false; auditHasMore = false;
+      }
+      const request = ++auditRequest;
+      const buttons = ['audit-load-btn', 'audit-more-btn'].map(id => document.getElementById(id));
+      buttons.forEach(b => { b.disabled = true; });
+      try {
+        const { parts, size } = auditQueryParts;
+        const snap = await getDocs(query(collection(db, 'auditLogs'), ...parts, orderBy('at', 'desc'), ...(auditCursor ? [startAfter(auditCursor)] : []), limit(size)));
+        if (request !== auditRequest) return;
+        snap.forEach(d => auditLogs.push({ id: d.id, ...d.data() }));
+        auditCursor = snap.docs[snap.docs.length - 1] || auditCursor;
+        auditHasMore = snap.docs.length === size;
+        auditLoaded = true;
+        renderAuditLog();
+      } catch (err) {
+        showToast('Lỗi tải nhật ký: ' + err.message, 'error');
+      } finally {
+        buttons.forEach(b => { b.disabled = false; });
+      }
+    };
 
     window.renderAuditLog = function() {
       const box = document.getElementById('audit-list');
-      if (!box) return;
-      const q = (document.getElementById('audit-search').value || '').trim().toLowerCase();
-      const act = document.getElementById('audit-action-filter').value;
-      const rows = auditLogs.filter(l => (!act || l.action === act) &&
+      const filter = document.getElementById('audit-action-filter');
+      if (filter.options.length === 1) Object.entries(AUDIT_ACTIONS).forEach(([k, v]) => filter.add(new Option(v, k)));
+      const q = document.getElementById('audit-search').value.trim().toLowerCase();
+      const rows = auditLogs.filter(l => (!filter.value || l.action === filter.value) &&
         (!q || JSON.stringify([l.userName, l.docLabel, l.detail, l.changes]).toLowerCase().includes(q)));
-      document.getElementById('audit-count').innerText = `Hiển thị ${Math.min(rows.length, 1000)}/${rows.length} bản ghi (lưu tối đa 1000 bản ghi gần nhất trên màn hình)`;
-      box.innerHTML = rows.length ? rows.slice(0, 1000).map(l => `
-        <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-1 text-xs">
+      document.getElementById('audit-search').classList.toggle('hidden', !auditLoaded);
+      document.getElementById('audit-more-btn').classList.toggle('hidden', !auditHasMore);
+      document.getElementById('audit-count').innerText = auditLoaded ? `Đã tải ${auditLogs.length} bản ghi, đang hiển thị ${rows.length}` : '';
+      box.innerHTML = rows.length ? rows.map(l => `
+        <div class="py-2.5 text-xs space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-bold">${escapeHtml(AUDIT_ACTIONS[l.action] || l.action)}</span>
+            <span class="text-slate-500 tabular-nums">${escapeHtml(formatDateTimeLabel(l.at || 0))}</span>
             <span class="font-bold text-slate-900">${escapeHtml(l.userName || l.userId || '--')}</span>
-            <span class="text-slate-500">${escapeHtml(formatDateTimeLabel(l.at || 0))}</span>
+            <span class="px-2 rounded border border-slate-200 text-slate-600">${escapeHtml(AUDIT_ACTIONS[l.action] || l.action)}</span>
           </div>
-          ${l.docLabel ? `<div class="text-slate-800 font-semibold">${escapeHtml(l.docLabel)}</div>` : ''}
-          ${(l.changes || []).map(c => `<div class="text-slate-700"><b>${escapeHtml(FIELD_LABELS[c.field] || c.field)}:</b> <span class="text-rose-700">${escapeHtml(c.from)}</span> → <span class="text-emerald-700 font-semibold">${escapeHtml(c.to)}</span></div>`).join('')}
-          ${l.detail ? `<div class="text-slate-600">${escapeHtml(l.detail)}</div>` : ''}
-        </div>`).join('') : '<div class="text-center text-xs text-slate-400 py-6">Chưa có bản ghi nào.</div>';
+          ${l.docLabel ? `<div class="text-slate-800">${escapeHtml(l.docLabel)}</div>` : ''}
+          ${(l.changes || []).map(c => `<div class="text-slate-600"><b>${escapeHtml(FIELD_LABELS[c.field] || c.field)}:</b> <s>${escapeHtml(c.from)}</s> → ${escapeHtml(c.to)}</div>`).join('')}
+          ${l.detail ? `<div class="text-slate-500">${escapeHtml(l.detail)}</div>` : ''}
+        </div>`).join('') : `<div class="text-center text-xs text-slate-400 py-8">${auditLoaded ? 'Không có bản ghi phù hợp.' : 'Chọn điều kiện rồi bấm "Hiển thị nhật ký".'}</div>`;
     };
 
     // ----- CẬP NHẬT TÊN ĐƠN VỊ ĐỒNG LOẠT -----
@@ -3493,7 +3632,7 @@
       const [oldName, n] = entry;
       showConfirm('Cập nhật tên đơn vị', `Đổi tên đơn vị của ${n} tờ trình từ [${oldName}] sang [${target}]?`, async () => {
         try {
-          const count = await renameUnitInDocs(target, reportData.filter(d => d.unit === oldName));
+          const count = await renameUnitInDocs(target, await docsOfUnit(oldName));
           logAudit('unit', null, [{ field: 'unit', from: oldName, to: target }], { detail: `Cập nhật ${count} tờ trình` });
           showToast(`Đã cập nhật ${count} tờ trình!`, 'success');
         } catch (err) { showToast('Lỗi cập nhật: ' + err.message, 'error'); }
@@ -3514,10 +3653,11 @@
       if (c === 'auth/invalid-email') return 'Địa chỉ email không hợp lệ.';
       if (c === 'auth/admin-restricted-operation') return 'Dự án đang tắt việc tạo tài khoản mới: Firebase Console → Authentication → Settings → User actions → bật "Enable create (sign-up)".';
       if (c === 'auth/weak-password') return 'Mật khẩu quá yếu theo yêu cầu của Firebase.';
-      if (c === 'permission-denied') return 'Firestore Rules đang chặn ghi. Nếu đã dán rules mới, hãy tạm dùng rules cho phép đọc/ghi để chuyển đổi, hoặc đăng nhập Admin bằng Firebase Auth trước.';
+      if (c === 'permission-denied') return 'Firestore Rules đang chặn ghi. Hãy kiểm tra Rules và quyền của tài khoản đang đăng nhập.';
       return c ? `${c}: ${err.message}` : (err?.message || String(err));
     }
 
+    // =====================  7C. THÔNG BÁO & KHÓA DỮ LIỆU  =====================
     // ----- THÔNG BÁO POP-UP (Admin -> Thư ký) -----
     let notificationsData = [];
     let noticeQueue = [];
@@ -3748,6 +3888,7 @@
       } catch (err) { showToast('Lỗi gỡ khóa: ' + err.message, 'error'); }
     };
 
+    // =====================  7D. LIÊN KẾT, TRẠNG THÁI & GÓC NHÌN  =====================
     function hasLinkedRelation(item) {
       return !!(item.linkedToDocId || item.linkedFromDocId);
     }
@@ -3884,7 +4025,6 @@
         approveDate: item.approveDate || '',
         returnDate: item.returnDate || '',
         returnAt: item.returnAt || 0,
-        deadline: item.deadline || '',
         notes: item.notes || '',
         needFollowup: !!item.needFollowup
       };
@@ -3941,6 +4081,15 @@
     function updateDropdowns() {
       const suggestionList = masterUnits.length > 0 ? masterUnits : [...new Set(reportData.map(i => i.unit).filter(Boolean))];
       document.getElementById('unit-suggestions').innerHTML = suggestionList.map(u => `<option value="${escapeHtml(u)}">`).join('');
+
+      const unitSelect = document.getElementById('input-unit');
+      const createOpts = '<option value="">-- Chọn đơn vị --</option>' + suggestionList.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      if (unitSelect.dataset.opts !== createOpts) {
+        const chosen = unitSelect.value;
+        unitSelect.innerHTML = createOpts;
+        unitSelect.dataset.opts = createOpts;
+        unitSelect.value = suggestionList.includes(chosen) ? chosen : '';
+      }
 
       const allUnits = [...new Set([...masterUnits, ...reportData.map(i => i.unit).filter(Boolean)])].filter(u => !isGuestUser() || currentAllowedUnits.includes(u));
       const unitOpts = `<option value="">-- Tất cả đơn vị --</option>` + allUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
@@ -4001,7 +4150,8 @@
           transfers: {},
           linkedToDocId: null,
           linkedFromDocId: null,
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          ...deriveMeta({ receiveDate: newReceiveStr, docDate: isoToDMY(docDateIso), createdAt: Date.now() })
         });
         this.reset();
         document.getElementById('input-link-checkbox').checked = false;
@@ -4050,9 +4200,9 @@
         const docRef = doc(db, "toTrinhs", String(id));
 
         if (isOwner) {
-          await updateDoc(docRef, field === 'returnDate'
+          await updateDoc(docRef, withMeta(item, field === 'returnDate'
             ? { returnDate: formattedVal, returnAt: computeReturnAt(item.returnDate, formattedVal, item.returnAt) }
-            : { [field]: formattedVal });
+            : { [field]: formattedVal }));
         } else if (item.transfers && item.transfers[currentUserId]) {
           const tData = { ...item.transfers[currentUserId] };
           const prevReturn = tData.returnDate;
@@ -4063,7 +4213,7 @@
           }
 
           const updatePayload = { [`transfers.${currentUserId}`]: tData };
-          await updateDoc(docRef, updatePayload);
+          await updateDoc(docRef, withMeta(item, updatePayload));
         }
       } catch (err) {
         showToast("Lỗi cập nhật dữ liệu: " + err.message, "error");
@@ -4248,7 +4398,7 @@
             needFollowup: document.getElementById(`edit-follow-${id}`)?.checked || false
           };
           logAudit('update', item, diffFields(item, updatedData, ['unit', 'docNumber', 'docDate', 'content', 'recipient', 'deadline', 'receiveDate', 'submitDate', 'approveDate', 'returnDate', 'notes', 'needFollowup']));
-          await updateDoc(docRef, updatedData);
+          await updateDoc(docRef, withMeta(item, updatedData));
         } else if (item.transfers && item.transfers[currentUserId]) {
           const tData = { ...item.transfers[currentUserId] };
           const prevReturn = tData.returnDate;
@@ -4268,7 +4418,7 @@
           logAudit('update', item, diffFields(item.transfers[currentUserId], tData, ['submitDate', 'approveDate', 'returnDate', 'notes', 'needFollowup']), { detail: 'Thư ký phối hợp' });
           const updatePayload = { [`transfers.${currentUserId}`]: tData };
 
-          await updateDoc(docRef, updatePayload);
+          await updateDoc(docRef, withMeta(item, updatePayload));
         }
         closeEditModal();
         showToast("Đã lưu thay đổi tờ trình!", "success");
@@ -4374,7 +4524,7 @@
       const sourceDoc = reportData.find(d => d.id === activeLinkTargetDocId);
       if (!sourceDoc) return;
 
-      const query = (document.getElementById('link-search-input')?.value || '').trim().toLowerCase();
+      const keyword = (document.getElementById('link-search-input')?.value || '').trim().toLowerCase();
       const currentLinkedId = sourceDoc.linkedToDocId || null;
       const usedByOthers = getAlreadyLinkedTargetIds(sourceDoc.id);
 
@@ -4383,12 +4533,12 @@
         .filter(d => currentUserId === 'Admin' || d.createdBy === sourceDoc.createdBy);
 
       const filtered = candidates.filter(d => {
-        if (!query) return true;
+        if (!keyword) return true;
         return (
-          (d.docNumber || '').toLowerCase().includes(query) ||
-          (d.content || '').toLowerCase().includes(query) ||
-          (d.unit || '').toLowerCase().includes(query) ||
-          (d.docDate || '').toLowerCase().includes(query)
+          (d.docNumber || '').toLowerCase().includes(keyword) ||
+          (d.content || '').toLowerCase().includes(keyword) ||
+          (d.unit || '').toLowerCase().includes(keyword) ||
+          (d.docDate || '').toLowerCase().includes(keyword)
         );
       });
 
@@ -4620,7 +4770,7 @@
       });
 
       try {
-        await updateDoc(doc(db, "toTrinhs", String(activeTransferDocId)), { transfers: updatedTransfers, participants: [item.createdBy, ...Object.keys(updatedTransfers)] });
+        await updateDoc(doc(db, "toTrinhs", String(activeTransferDocId)), withMeta(item, { transfers: updatedTransfers, participants: [item.createdBy, ...Object.keys(updatedTransfers)] }));
         if (addedIds.length) logAudit('transfer', item, [], { detail: 'Chuyển cho: ' + addedIds.map(id => `${getSecretaryDisplayName(id)} (${newTimes[id]})`).join(', ') });
         if (revokedIds.length) logAudit('revoke', item, [], { detail: 'Thu hồi từ: ' + revokedIds.map(getSecretaryDisplayName).join(', ') });
         closeTransferModal();
@@ -4649,6 +4799,8 @@
         }
       }
 
+      [item.linkedToDocId, item.linkedFromDocId].forEach(id => { if (id && !reportData.some(d => d.id === id)) ensureDoc(id); });
+
       const chain = getLinkedChainForDoc(docId);
       const currIdx = chain.findIndex(d => d.id === docId);
       const prevBtn = document.getElementById('detail-prev-link-btn');
@@ -4664,37 +4816,15 @@
       const detailDeadlineTs = getDeadlineTs(item);
       const detailOverdue = getOverdueInfo(getItemPerspective(item, item.createdBy));
 
-      document.getElementById('detail-general-info').innerHTML = `
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Số ký hiệu</span>
-          <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(item.docNumber || '--')}</span>
-        </div>
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Ngày tờ trình</span>
-          <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(item.docDate || '--')}</span>
-        </div>
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Đơn vị trình</span>
-          <span class="font-extrabold text-slate-950 text-sm">${escapeHtml(item.unit || '--')}</span>
-        </div>
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Thư ký chủ trì</span>
-          <span class="font-extrabold text-blue-800 text-sm">${escapeHtml(ownerObj.displayName)}</span>
-        </div>
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Thời gian tiếp nhận ban đầu</span>
-          <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(item.receiveDate || '--')}</span>
-        </div>
-        <div>
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Hạn xử lý</span>
-          <span class="font-extrabold text-sm ${detailOverdue ? 'text-rose-600' : 'text-slate-900'}">${escapeHtml(detailDeadlineTs ? formatDateTimeLabel(detailDeadlineTs) : 'Không có')}</span>
-          ${detailOverdue ? `<span class="block text-[11px] font-bold text-rose-600">Quá hạn ${escapeHtml(formatDuration(detailOverdue.overMs))}</span>` : ''}
-        </div>
-        <div class="sm:col-span-2 lg:col-span-6 pt-2 border-t border-slate-200">
-          <span class="text-[11px] font-extrabold text-slate-600 uppercase block">Trích yếu Tờ trình</span>
-          <p class="font-bold text-slate-950 mt-0.5 leading-relaxed">${escapeHtml(item.content || '--')}</p>
-        </div>
-      `;
+      const info = (label, value, cls = 'text-slate-900') => `<div class="min-w-0"><div class="text-xs text-slate-500">${label}</div><div class="mt-0.5 text-[13px] font-medium break-words ${cls}">${value}</div></div>`;
+      document.getElementById('detail-general-info').innerHTML =
+        info('Đơn vị trình', escapeHtml(item.unit || '--'))
+        + info('Số ký hiệu', escapeHtml(item.docNumber || '--'))
+        + info('Ngày tờ trình', escapeHtml(item.docDate || '--'))
+        + info('Thư ký chủ trì', escapeHtml(ownerObj.displayName))
+        + info('Thời gian tiếp nhận ban đầu', escapeHtml(item.receiveDate || '--'))
+        + info('Hạn xử lý', escapeHtml(detailDeadlineTs ? formatDateTimeLabel(detailDeadlineTs) : 'Không có') + (detailOverdue ? ` (quá hạn ${escapeHtml(formatDuration(detailOverdue.overMs))})` : ''), detailOverdue ? 'text-rose-600' : 'text-slate-900')
+        + `<div class="col-span-full pt-3 border-t border-slate-100"><div class="text-xs text-slate-500">Trích yếu Tờ trình</div><p class="mt-0.5 text-[13px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(item.content || '--')}</p></div>`;
 
       const renderPlainOpinion = (rawNotes) => (!rawNotes || String(rawNotes).trim() === '')
         ? '<span class="text-slate-400 italic">--</span>'
@@ -4807,11 +4937,11 @@
       let cntAll = data.length, cntProc = 0, cntFollow = 0, cntComp = 0, cntOver = 0, cntPO = 0, cntPD = 0;
 
       data.forEach(item => {
-        if (getOverdueForItem(item)) cntOver++;
+        if (getOverdueForItem(item) && inLookupMonth(item)) cntOver++;
         const p = isSecretary ? getItemPerspective(item, currentUserId) : { returnDate: item.returnDate, needFollowup: item.needFollowup };
         const hasRet = p.returnDate && String(p.returnDate).trim() !== '';
         if (hasRet && p.needFollowup) cntFollow++;
-        else if (hasRet && !p.needFollowup) cntComp++;
+        else if (hasRet) { if (inLookupMonth(item)) cntComp++; }
         else {
           cntProc++;
           const pp = isSecretary ? p : getItemPerspective(item, item.createdBy);
@@ -4829,12 +4959,12 @@
       setCnt('cnt-proc-due', cntPD);
     }
 
-
     function matchesFilterAndSearch(item, perspective) {
       const hasRet = perspective.returnDate && String(perspective.returnDate).trim() !== '';
       const inRetention = !!statusRetentionMap[item.id];
 
       if (!inRetention) {
+        if ((currentFilter === 'completed' || currentFilter === 'overdue') && !inLookupMonth(item)) return false;
         if (currentFilter === 'processing' && hasRet) return false;
         if (currentFilter === 'followup' && (!hasRet || !perspective.needFollowup)) return false;
         if (currentFilter === 'completed' && (!hasRet || perspective.needFollowup)) return false;
@@ -4984,14 +5114,8 @@
       const isSecretary = !isAdmin && !isLanhDao;
 
       const p = isSecretary ? getItemPerspective(item, currentUserId) : {
-        scope: 'own',
-        deadline: item.deadline || '',
-        receiveDate: item.receiveDate || '',
-        submitDate: item.submitDate || '',
-        approveDate: item.approveDate || '',
-        returnDate: item.returnDate || '',
-        notes: isLanhDao ? getCombinedLeaderOpinions(item) : (item.notes || ''),
-        needFollowup: !!item.needFollowup
+        ...getItemPerspective(item, item.createdBy),
+        notes: isLanhDao ? getCombinedLeaderOpinions(item) : (item.notes || '')
       };
 
       const st = calculateStatus(p.receiveDate, p.submitDate, p.approveDate, p.returnDate, p.needFollowup, isOtherScope, item);
@@ -5125,6 +5249,26 @@
       refreshPickerAnchor();
     }
 
+    const PAGE_SIZE = 30, SECTION_PAGE_SIZE = 15;
+    let tablePage = 1, reportPage = 1;
+
+    function renderPager(id, page, pages) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const kind = id === 'table-pager' ? 'table' : 'report';
+      const btn = (to, label, off) => `<button type="button" onclick="goToPage('${kind}', ${to})" ${off ? 'disabled' : ''} class="min-w-[40px] h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold disabled:opacity-40">${label}</button>`;
+      box.innerHTML = pages > 1 ? `<div class="flex flex-wrap items-center justify-center gap-2 py-2">
+        ${btn(1, '« Đầu', page === 1)}${btn(page - 1, '‹ Trước', page === 1)}
+        <span class="px-2 text-xs font-semibold text-slate-700">Trang ${page}/${pages}</span>
+        ${btn(page + 1, 'Sau ›', page === pages)}${btn(pages, 'Cuối »', page === pages)}</div>` : '';
+    }
+
+    window.goToPage = function(kind, page) {
+      if (kind === 'table') { tablePage = page; renderTable(); }
+      else { reportPage = page; renderReportTable(); }
+      document.getElementById(kind === 'table' ? 'pane-table' : 'report-result').scrollIntoView({ block: 'start' });
+    };
+
     function renderTableInner() {
       hideFieldHint();
       applyTableSettings();
@@ -5143,6 +5287,7 @@
 
       if (docPane === 'search' && !searchCriteria) {
         setPaneCount(null);
+        renderPager('table-pager', 1, 1);
         tbody.innerHTML = `<tr><td colspan="${totalCols}" class="p-8 text-center text-slate-500">Nhập điều kiện rồi bấm "Tìm kiếm" để hiển thị tờ trình.</td></tr>`;
         return;
       }
@@ -5151,9 +5296,13 @@
         let filtered = accessible.filter(item => matchesFilterAndSearch(item, getItemPerspective(item, item.createdBy)));
         filtered = sortByWorkflowPriority(filtered, false);
         setPaneCount(filtered.length);
+        const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        tablePage = Math.min(Math.max(1, tablePage), pages);
+        const start = (tablePage - 1) * PAGE_SIZE;
+        renderPager('table-pager', tablePage, pages);
         tbody.innerHTML = !filtered.length
           ? `<tr><td colspan="${totalCols}" class="p-8 text-center text-slate-500">Không tìm thấy dữ liệu tờ trình phù hợp.</td></tr>`
-          : filtered.map((item, idx) => renderRowHTML(item, idx, false)).join('');
+          : filtered.slice(start, start + PAGE_SIZE).map((item, idx) => renderRowHTML(item, start + idx, false)).join('');
         return;
       }
 
@@ -5173,30 +5322,38 @@
       const newItems = otherItems.filter(i => getWorkflowSortKey(i, true).isNew);
       otherItems = otherItems.filter(i => !getWorkflowSortKey(i, true).isNew);
 
-      const sectionRows = (key, headerClass, icon, label, items, isOther) => {
+      const allOther = [...newItems, ...otherItems];
+      const pages = Math.max(1, Math.ceil(ownItems.length / SECTION_PAGE_SIZE), Math.ceil(allOther.length / SECTION_PAGE_SIZE));
+      tablePage = Math.min(Math.max(1, tablePage), pages);
+      const start = (tablePage - 1) * SECTION_PAGE_SIZE;
+      const otherSlice = allOther.slice(start, start + SECTION_PAGE_SIZE);
+      renderPager('table-pager', tablePage, pages);
+
+      const sectionRows = (key, headerClass, icon, label, items, isOther, total, offset) => {
         const collapsed = !!collapsedSections[key];
         const header = `
         <tr class="${headerClass} cursor-pointer select-none" onclick="toggleSection('${key}')" title="Bấm để thu gọn / mở rộng">
           <td colspan="${totalCols}" class="px-3 py-2 font-extrabold text-xs uppercase tracking-wider">
-            <i class="fa-solid ${collapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-[11px] w-3 mr-1"></i><i class="fa-solid ${icon} mr-1.5"></i> ${label} (${items.length})
+            <i class="fa-solid ${collapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-[11px] w-3 mr-1"></i><i class="fa-solid ${icon} mr-1.5"></i> ${label} (${total})
           </td>
         </tr>`;
         if (collapsed) return header;
         return header + (items.length === 0
-          ? `<tr><td colspan="${totalCols}" class="p-4 text-center text-slate-500 italic">Chưa có tờ trình nào</td></tr>`
-          : items.map((item, idx) => renderRowHTML(item, idx, isOther)).join(''));
+          ? `<tr><td colspan="${totalCols}" class="p-4 text-center text-slate-500 italic">${total ? 'Không còn tờ trình ở trang này' : 'Chưa có tờ trình nào'}</td></tr>`
+          : items.map((item, idx) => renderRowHTML(item, offset + idx, isOther)).join(''));
       };
 
       let html = '';
-      if (newItems.length) html += sectionRows('new', 'bg-rose-50 border-y border-rose-200 text-rose-800', 'fa-inbox', 'Tờ trình mới nhận', newItems, true);
-      html += sectionRows('own', 'bg-slate-100 border-y border-slate-300 text-blue-950', 'fa-folder-open', 'Tờ trình khối phụ trách', ownItems, false);
-      html += sectionRows('other', 'bg-slate-100 border-y border-slate-300 text-blue-950', 'fa-share-from-square', 'Tờ trình khối khác', otherItems, true);
+      const newSlice = otherSlice.filter(i => newItems.includes(i));
+      if (newSlice.length) html += sectionRows('new', 'bg-rose-50 border-y border-rose-200 text-rose-800', 'fa-inbox', 'Tờ trình mới nhận', newSlice, true, newItems.length, start);
+      html += sectionRows('own', 'bg-slate-100 border-y border-slate-300 text-blue-950', 'fa-folder-open', 'Tờ trình khối phụ trách', ownItems.slice(start, start + SECTION_PAGE_SIZE), false, ownItems.length, start);
+      html += sectionRows('other', 'bg-slate-100 border-y border-slate-300 text-blue-950', 'fa-share-from-square', 'Tờ trình khối khác', otherSlice.filter(i => !newItems.includes(i)), true, otherItems.length, Math.max(0, start - newItems.length));
 
       tbody.innerHTML = html;
     }
 
     // =========================================================================
-    // 13. BÁO CÁO & XUẤT DOCX
+    // 13. BÁO CÁO
     // =========================================================================
     const esc = escapeHtml;
     const REPORT_COLS = [
@@ -5276,7 +5433,8 @@
         <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer"><input type="checkbox" class="rep-unit-cb w-3.5 h-3.5 accent-blue-700" value="${esc(u)}" ${prev.has(u) && !prev.get(u) ? '' : 'checked'}> ${esc(u)}</label>`).join('');
     }
 
-    window.generateReportSummary = function() {
+    window.generateReportSummary = async function() {
+      if (!(await loadByDocDate('report', 'report-from-date', 'report-to-date'))) return;
       const fromVal = document.getElementById('report-from-date').value.trim();
       const toVal = document.getElementById('report-to-date').value.trim();
       const tFrom = fromVal ? parseToTimestamp(parseDateTimeInput(fromVal)) : null;
@@ -5302,13 +5460,7 @@
 
       lastFilteredReportData = getAccessibleData(true).map(item => {
         const p = isSecretary ? getItemPerspective(item, currentUserId) : {
-          scope: 'own',
-          deadline: item.deadline || '',
-          receiveDate: item.receiveDate || '',
-          submitDate: item.submitDate || '',
-          approveDate: item.approveDate || '',
-          returnDate: item.returnDate || '',
-          needFollowup: !!item.needFollowup,
+          ...getItemPerspective(item, item.createdBy),
           notes: isViewerOnly() ? getCombinedLeaderOpinions(item) : (item.notes || '')
         };
         return {
@@ -5333,6 +5485,7 @@
         return true;
       });
 
+      reportPage = 1;
       renderReportTable();
     };
 
@@ -5351,15 +5504,19 @@
 
       const tbody = document.getElementById('report-table-body');
       if (!lastFilteredReportData.length) {
+        renderPager('report-pager', 1, 1);
         tbody.innerHTML = `<tr><td colspan="${cols.length}" class="p-6 text-center text-slate-400">Không có dữ liệu báo cáo theo các lựa chọn đã chọn.</td></tr>`;
         return;
       }
-      tbody.innerHTML = lastFilteredReportData.map((item, idx) => `
+      const pages = Math.ceil(lastFilteredReportData.length / PAGE_SIZE);
+      reportPage = Math.min(Math.max(1, reportPage), pages);
+      const start = (reportPage - 1) * PAGE_SIZE;
+      renderPager('report-pager', reportPage, pages);
+      tbody.innerHTML = lastFilteredReportData.slice(start, start + PAGE_SIZE).map((item, idx) => `
         <tr ondblclick="handleRowDoubleClick('${esc(item.id)}')" class="hover:bg-amber-50/60 cursor-pointer" title="Nháy đúp chuột để xem chi tiết luồng xử lý">
-          ${cols.map(c => `<td class="p-2 ${c.align === 'center' ? 'text-center' : ''} text-slate-700">${c.html(item, idx)}</td>`).join('')}
+          ${cols.map(c => `<td class="p-2 ${c.align === 'center' ? 'text-center' : ''} text-slate-700">${c.html(item, start + idx)}</td>`).join('')}
         </tr>`).join('');
     }
-
 
     // =========================================================================
     // LỊCH CÔNG TÁC
@@ -5850,7 +6007,7 @@
     }
 
     function renderDashboard() {
-      const data = getAccessibleData();
+      const data = getAccessibleData().filter(d => new Date(recTsOf(d)).getFullYear() === thisYear());
       const isSecretary = currentUserId && currentUserId !== 'Admin' && !isViewerOnly();
 
       let pending = 0, proc = 0, comp = 0, overdue = 0, dueSoon = 0;
@@ -6006,6 +6163,16 @@
       document.getElementById('pane-search').classList.toggle('hidden', docPane !== 'search');
       document.getElementById('pane-report').classList.toggle('hidden', docPane !== 'report');
       document.getElementById('pane-table').classList.toggle('hidden', !meta);
+      const monthEl = document.getElementById('lookup-month');
+      if (!monthEl.options.length) {
+        const now = new Date();
+        for (let i = 0; i < 60; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1), m = String(d.getMonth() + 1).padStart(2, '0');
+          monthEl.add(new Option(`Tháng ${m}/${d.getFullYear()}`, `${d.getFullYear()}-${m}`));
+        }
+      }
+      monthEl.value = lookupMonth;
+      monthEl.classList.toggle('hidden', docPane !== 'completed' && docPane !== 'overdue');
       if (meta) {
         document.getElementById('doc-pane-icon').className = `fa-solid ${meta[0]} text-blue-700`;
         document.getElementById('doc-pane-title').innerText = meta[1];
@@ -6021,6 +6188,7 @@
 
     window.selectDocPane = function(key) {
       if (key === 'create' && isViewerOnly()) return;
+      tablePage = 1;
       docPane = key;
       if (PANE_FILTER[key]) currentFilter = PANE_FILTER[key];
       refreshSortOrder();
@@ -6040,8 +6208,15 @@
       selectDocPane('processing');
     }
 
-    window.applySearch = function(e) {
+    const SEARCH_FIELDS = ['srch-unit', 'srch-docnum', 'srch-from', 'srch-to', 'srch-content'];
+    window.updateSearchBtn = function() {
+      document.getElementById('srch-btn').disabled = !SEARCH_FIELDS.some(id => document.getElementById(id).value.trim());
+    };
+
+    window.applySearch = async function(e) {
       if (e) e.preventDefault();
+      if (document.getElementById('srch-btn').disabled) return;
+      if (!(await loadByDocDate('search', 'srch-from', 'srch-to'))) return;
       const val = (id) => document.getElementById(id).value.trim();
       const from = val('srch-from'), to = val('srch-to');
       const tFrom = from ? parseToTimestamp(parseDateTimeInput(from)) : null;
@@ -6049,6 +6224,7 @@
       if (from && tFrom === null) return showToast('Ngày bắt đầu không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
       if (to && tTo === null) return showToast('Ngày kết thúc không hợp lệ. Nhập theo dạng dd/mm/yyyy.', 'warning');
       if (tFrom !== null && tTo !== null && tTo < tFrom) return showToast('"Đến ngày" phải sau hoặc bằng "Từ ngày"!', 'warning');
+      tablePage = 1;
       searchCriteria = {
         unit: val('srch-unit'),
         docNum: val('srch-docnum').toLowerCase(),
@@ -6061,7 +6237,9 @@
     };
 
     window.resetSearch = function() {
-      ['srch-unit', 'srch-docnum', 'srch-from', 'srch-to', 'srch-content'].forEach(id => { document.getElementById(id).value = ''; });
+      SEARCH_FIELDS.forEach(id => { document.getElementById(id).value = ''; });
+      updateSearchBtn();
+      tablePage = 1;
       searchCriteria = null;
       refreshSortOrder();
       renderTable();
@@ -6367,7 +6545,6 @@
       document.getElementById('field-hint-tip')?.classList.add('hidden');
     }
 
-
     window.addEventListener('scroll', hideFieldHint, true);
 
     window.toggleAccountMenu = (e) => {
@@ -6378,24 +6555,7 @@
       if (!e.target.closest('#account-menu-btn')) document.getElementById('account-menu')?.classList.add('hidden');
     });
 
-
     if (document.fonts?.ready) document.fonts.ready.then(() => applyTableSettings());
-
-    window.openUnitPicker = function() {
-      const input = document.getElementById('input-unit');
-      input.focus();
-      if (input.value && masterUnits.some(u => u.toLowerCase() === input.value.trim().toLowerCase())) {
-        input.dataset.prev = input.value;
-        input.value = '';
-      }
-      try { input.showPicker?.(); } catch (err) {}
-    };
-
-    document.getElementById('input-unit').addEventListener('blur', function() {
-      if (!this.value && this.dataset.prev) this.value = this.dataset.prev;
-      delete this.dataset.prev;
-      validateUnitInput(this.value);
-    });
 
     (function enableTableDragScroll() {
       const scrollContainer = document.querySelector('#main-doc-table')?.parentElement;
